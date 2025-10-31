@@ -1,2 +1,2 @@
 # Movie-Database-Management-System
-Repository for term project of the course BLG-317E(Database Systems)
+A cinema data management system and web interface (CRUD + Authentication) designed using relational database (RDBMS) principles within the scope of a 5-person group project, managing complex relationships between films, actors and directors.
