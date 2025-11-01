@@ -36,3 +36,36 @@ CREATE TABLE Film (
     FOREIGN KEY (director_id) REFERENCES Director(director_id),
     FOREIGN KEY (country_id) REFERENCES Country(country_id)
 );
+
+
+-- ----------------------------------------------------------------------------
+-- 2. Ahmet Faruk Taşkesen, SORUMLULUK ALANI: Actor Tablosu, Film-Actor Tablosu
+-- ----------------------------------------------------------------------------
+CREATE TABLE Actor 
+(
+    -- Primary Key
+    actor_id INT PRIMARY KEY AUTO_INCREMENT,
+
+    -- Foreign Key
+    country_id INT NOT NULL,
+
+    -- Non Key
+    actor_name VARCHAR(255) NOT NULL,
+    actor_facebook_like INT,
+    actor_birthdate DATE NOT NULL,
+
+    -- References
+    FOREIGN KEY (country_id) REFERENCES Country(country_id)
+);
+
+CREATE TABLE film_actor
+(
+    film_id INT NOT NULL,
+    actor_id INT NOT NULL,
+
+    PRIMARY KEY (film_id, actor_id),
+
+    -- References
+    FOREIGN KEY (film_id) REFERENCES Film(film_id),
+    FOREIGN KEY (actor_id) REFERENCES Actor(actor_id)
+);
