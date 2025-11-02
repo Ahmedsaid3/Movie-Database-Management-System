@@ -69,3 +69,33 @@ CREATE TABLE film_actor
     FOREIGN KEY (film_id) REFERENCES Film(film_id),
     FOREIGN KEY (actor_id) REFERENCES Actor(actor_id)
 );
+
+-- ----------------------------------------------------
+-- 3. Muhammet Emir Yüce, SORUMLULUK ALANI: Director Tablosu
+-- ----------------------------------------------------
+CREATE TABLE Director (
+    -- Primary Key
+    director_id INT PRIMARY KEY AUTO_INCREMENT,
+    
+    -- Foreign Key
+    country_id INT NOT NULL,
+
+    -- Non Key Fields
+    director_name VARCHAR(255) NOT NULL,
+    director_birthdate DATE, -- Varsayım: NULL olabilir
+    member_of_dca BOOLEAN,   
+
+    -- References
+    FOREIGN KEY (country_id) REFERENCES Country(country_id)
+);
+
+CREATE TABLE director_film (
+    film_id INT NOT NULL,
+    director_id INT NOT NULL,
+    
+    PRIMARY KEY (film_id, director_id),
+    
+    -- References 
+    FOREIGN KEY (film_id) REFERENCES Film(film_id),
+    FOREIGN KEY (director_id) REFERENCES Director(director_id)
+);
