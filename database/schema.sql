@@ -99,3 +99,29 @@ CREATE TABLE director_film (
     FOREIGN KEY (film_id) REFERENCES Film(film_id),
     FOREIGN KEY (director_id) REFERENCES Director(director_id)
 );
+
+-- ----------------------------------------------------
+-- 4. Muhammet Ali, SORUMLULUK ALANI: Country ve Country_Film Tabloları
+-- ----------------------------------------------------
+CREATE TABLE Country (
+    -- Primary Key
+    country_id INT PRIMARY KEY AUTO_INCREMENT,
+    
+    -- Non Key Fields
+    population BIGINT,
+    continent VARCHAR(50),
+    development_level VARCHAR(50),
+    country_code VARCHAR(10) NOT NULL UNIQUE,
+    location_link VARCHAR(500)
+);
+
+CREATE TABLE Country_Film (
+    country_id INT NOT NULL,
+    film_id INT NOT NULL,
+    
+    PRIMARY KEY (country_id, film_id),
+    
+    -- References
+    FOREIGN KEY (country_id) REFERENCES Country(country_id),
+    FOREIGN KEY (film_id) REFERENCES Film(film_id)
+);
