@@ -125,3 +125,22 @@ CREATE TABLE Country_Film (
     FOREIGN KEY (country_id) REFERENCES Country(country_id),
     FOREIGN KEY (film_id) REFERENCES Film(film_id)
 );
+
+-- 5. Demirel Muhammed , SORUMLULUK ALANI: Reviewer Tablosu
+-- --------------------------------------------------------------
+CREATE TABLE Reviewer
+(
+    -- Priamary Key
+    reviewer_id INT PRIMARY KEY,
+
+    -- Foreing Key
+    country_id INT NOT NULL,
+
+    -- Non Key
+    reviewer_birthdate DATE NOT NULL,
+    gender VARCHAR(10) NOT NULL,
+    education_level VARCHAR(30) NOT NULL,
+
+    -- References
+    FOREIGN KEY (country_id) REFERENCES(country_id)
+);
