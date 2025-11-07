@@ -14,7 +14,7 @@ CREATE TABLE Film (
 
     -- Non-Key (Veri Alanları)
     title VARCHAR(255) NOT NULL,
-    year INT,
+    year INT NOT NULL,
     runtime INT,
     content_rating VARCHAR(10),
     budget BIGINT,
@@ -142,5 +142,5 @@ CREATE TABLE Reviewer
     education_level VARCHAR(30) NOT NULL,
 
     -- References
-    FOREIGN KEY (country_id) REFERENCES(country_id)
+    FOREIGN KEY (country_id) REFERENCES Country(country_id)
 );
