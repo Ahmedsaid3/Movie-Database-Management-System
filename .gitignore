@@ -211,3 +211,6 @@ __marimo__/
 
 # vscode ayar dosyalarını yok say
 .vscode/
+
+# config dosyasını yok say, database server sifre bilgisi iceriyor
+config.json
