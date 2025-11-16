@@ -214,3 +214,4 @@ __marimo__/
 
 # config dosyasını yok say, database server sifre bilgisi iceriyor
 config.json
+database/config.json
