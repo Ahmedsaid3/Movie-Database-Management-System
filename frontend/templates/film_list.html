@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Film Listesi ve Filtreleme</title>
+    <style>
+        /* Basit CSS stilleri buraya */
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .filter-panel { margin-bottom: 20px; padding: 15px; border: 1px solid #ccc; }
+        .film-list { border-collapse: collapse; width: 100%; }
+        .film-list th, .film-list td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    </style>
+</head>
+<body>
+
+    <h1>Film Listesi (READ)</h1>
+
+    <div class="filter-panel">
+        <h2>Filtrele</h2>
+        
+        <label for="title_search">Film Adı:</label>
+        <input type="text" id="title_search" placeholder="Örn: Zootopia">
+        
+        <label for="year_select">Yıl:</label>
+        <select id="year_select">
+            <option value="">Tümü</option>
+            </select>
+        
+        <fieldset>
+            <legend>Sıralama:</legend>
+            <input type="radio" id="imdb" name="sort_by" value="imdb_rating" checked>
+            <label for="imdb">IMDb Puanı</label>
+            <input type="radio" id="year" name="sort_by" value="year">
+            <label for="year">Yıl</label>
+        </fieldset>
+        
+        <button onclick="fetchFilms()">Filtrele & Güncelle</button>
+    </div>
+
+    <table id="film_table" class="film-list">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Başlık</th>
+                <th>Yıl</th>
+                <th>IMDb Puanı</th>
+                <th>Aksiyon</th>
+            </tr>
+        </thead>
+        <tbody>
+            </tbody>
+    </table>
+
+    <script>
+        // JavaScript kodu buraya gelecek
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Yılları dinamik olarak doldur (Örn: 2010'dan 2016'ya)
+            const yearSelect = document.getElementById('year_select');
+            for (let year = 2016; year >= 2010; year--) {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                yearSelect.appendChild(option);
+            }
+            
+            // Sayfa yüklendiğinde verileri çek
+            fetchFilms(); 
+        });
+
+
+        function fetchFilms() {
+            // 1. Filtre değerlerini al
+            const title = document.getElementById('title_search').value;
+            const year = document.getElementById('year_select').value;
+            const sortBy = document.querySelector('input[name="sort_by"]:checked').value;
+            
+            // 2. Query String (Sorgu Parametreleri) oluştur
+            // Örnek: /api/films?title=la&year=2016&sort=imdb_rating
+            const url = `/api/films?title=${title}&year=${year}&sort=${sortBy}`;
+            
+            // 3. API'den verileri çek
+            fetch(url)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    renderTable(data);
+                })
+                .catch(error => {
+                    console.error('Veri çekme hatası:', error);
+                    document.getElementById('film_table').querySelector('tbody').innerHTML = 
+                        '<tr><td colspan="5">Veriler yüklenemedi. API hatası.</td></tr>';
+                });
+        }
+
+
+        function renderTable(films) {
+            const tbody = document.getElementById('film_table').querySelector('tbody');
+            tbody.innerHTML = ''; // Tabloyu temizle
+
+            if (films.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5">Filtrelere uygun film bulunamadı.</td></tr>';
+                return;
+            }
+
+            films.forEach(film => {
+                const row = tbody.insertRow();
+                row.insertCell().textContent = film.film_id;
+                row.insertCell().textContent = film.title;
+                row.insertCell().textContent = film.year;
+                row.insertCell().textContent = film.imdb_rating;
+                
+                // Aksiyon butonu: Her satırda DELETE/UPDATE için link veya buton olabilir
+                const actionCell = row.insertCell();
+                actionCell.innerHTML = `<a href="/films/edit/${film.film_id}">Düzenle</a>`;
+            });
+        }
+    </script>
+
+</body>
+</html>
