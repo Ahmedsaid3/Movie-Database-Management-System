@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Oyuncu Listesi</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .filter-panel { margin-bottom: 20px; padding: 15px; border: 1px solid #ccc; }
+        .actor-list { border-collapse: collapse; width: 100%; }
+        .actor-list th, .actor-list td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    </style>
+</head>
+<body>
+
+    <h1>Oyuncu Listesi (READ)</h1>
+
+    <div class="filter-panel">
+        <h2>Filtrele</h2>
+        
+        <label for="name_search">Oyuncu Adı:</label>
+        <input type="text" id="name_search" placeholder="Örn: Brad Pitt">
+        
+        <button onclick="fetchActors()">Ara & Getir</button>
+    </div>
+
+    <table id="actor_table" class="actor-list">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Oyuncu Adı</th>
+                <th>Facebook Beğeni</th>
+                <th>Ülke ID</th>
+                <th>İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            </tbody>
+    </table>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchActors(); 
+        });
+
+        function fetchActors() {
+            // 1. Filtre değerini al
+            const name = document.getElementById('name_search').value;
+            
+            // 2. Query String oluştur
+            // API adresine dikkat: /api/actors
+            const url = `/api/actors?name=${name}`;
+            
+            // 3. API'den verileri çek
+            fetch(url)
+                .then(response => {
+                    if (!response.ok) throw new Error('Bağlantı hatası');
+                    return response.json();
+                })
+                .then(data => {
+                    // data.data çünkü API { page:1, data: [...] } formatında dönüyor
+                    renderTable(data.data); 
+                })
+                .catch(error => {
+                    console.error('Hata:', error);
+                    document.querySelector('#actor_table tbody').innerHTML = 
+                        '<tr><td colspan="5">Veriler yüklenemedi.</td></tr>';
+                });
+        }
+
+        function renderTable(actors) {
+            const tbody = document.querySelector('#actor_table tbody');
+            tbody.innerHTML = ''; 
+
+            if (!actors || actors.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5">Oyuncu bulunamadı.</td></tr>';
+                return;
+            }
+
+            actors.forEach(actor => {
+                const row = tbody.insertRow();
+                row.insertCell().textContent = actor.actor_id;
+                row.insertCell().textContent = actor.actor_name;
+                row.insertCell().textContent = actor.actor_facebook_like || '-'; // Boşsa - koy
+                row.insertCell().textContent = actor.country_id || '-';
+                
+                const actionCell = row.insertCell();
+                actionCell.innerHTML = `<button>Detay</button>`;
+            });
+        }
+    </script>
+
+</body>
+</html>
