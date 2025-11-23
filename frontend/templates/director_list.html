@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yönetmen Listesi</title>
+    
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 0; 
+            padding: 20px; 
+            background-color: #f8f9fa; 
+            color: #333;
+        }
+
+        h1 {
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        /* Filtreleme Paneli */
+        .filter-panel {
+            background: #ffffff;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .filter-panel input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            width: 300px;
+            font-size: 14px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+            transition: opacity 0.3s;
+        }
+
+        .btn-refresh { background-color: #28a745; }
+        .btn-refresh:hover { opacity: 0.9; }
+
+        /* Tablo Yapısı */
+        .table-container {
+            overflow-x: auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background-color: #343a40;
+            color: #ffffff;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        /* Film İsimleri Hücresi */
+        .movies-cell {
+            color: #555;
+            font-style: italic;
+            max-width: 350px; /* Çok genişlerse daralt */
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        /* Üzerine gelince filmlerin tamamını göster */
+        .movies-cell:hover {
+            white-space: normal;
+            position: relative;
+            background-color: #fff;
+            z-index: 10;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* Üyelik Durumu Renkleri */
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .status-yes { background-color: #e8f5e9; color: #2e7d32; }
+        .status-no { background-color: #ffebee; color: #c62828; }
+    </style>
+</head>
+<body>
+
+    <h1>🎬 Yönetmen Arşivi</h1>
+
+    <div class="filter-panel">
+        <label for="name_search">🔍 Yönetmen Ara:</label>
+        <input type="text" id="name_search" placeholder="İsim yazın (örn: Nolan, Tarantino)..." onkeyup="filterLocalData()">
+        
+        <button class="btn btn-refresh" onclick="fetchDirectors()">Listeyi Yenile</button>
+    </div>
+
+    <div class="table-container">
+        <table id="director_table">
+            <thead>
+                <tr>
+                    <th style="width: 50px;">ID</th>
+                    <th>Yönetmen Adı</th>
+                    <th>Ülke</th>
+                    <th>Çektiği Filmler</th>
+                    <th>Doğum Tarihi</th>
+                    <th>DCA Üyesi?</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td colspan="6" style="text-align:center;">Veriler yükleniyor...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        let allDirectors = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchDirectors();
+        });
+
+        // Backend'den veri çek
+        function fetchDirectors() {
+            // Blueprint prefix'ine dikkat (örn: /api/directors olabilir)
+            fetch('/directors')
+                .then(response => {
+                    if (!response.ok) throw new Error('API Hatası');
+                    return response.json();
+                })
+                .then(data => {
+                    allDirectors = data;
+                    renderTable(allDirectors);
+                })
+                .catch(error => {
+                    console.error('Hata:', error);
+                    document.querySelector('#director_table tbody').innerHTML = 
+                        '<tr><td colspan="6" style="color:red; text-align:center;">Bağlantı Hatası!</td></tr>';
+                });
+        }
+
+        // Tabloyu çiz
+        function renderTable(data) {
+            const tbody = document.querySelector('#director_table tbody');
+            tbody.innerHTML = '';
+
+            if (data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Sonuç bulunamadı.</td></tr>';
+                return;
+            }
+
+            data.forEach(dir => {
+                const row = document.createElement('tr');
+
+                // Tarih düzeltme
+                let birthDate = '-';
+                if (dir.director_birthdate) {
+                    birthDate = new Date(dir.director_birthdate).toLocaleDateString('tr-TR');
+                }
+
+                // Üyelik rozeti
+                const dcaStatus = dir.member_of_dca 
+                    ? '<span class="status-badge status-yes">Evet</span>' 
+                    : '<span class="status-badge status-no">Hayır</span>';
+
+                // Film listesi kontrolü
+                const movies = dir.movies ? dir.movies : '-';
+
+                row.innerHTML = `
+                    <td>${dir.director_id}</td>
+                    <td><strong>${dir.director_name}</strong></td>
+                    <td>${dir.country_name || 'Bilinmiyor'}</td>
+                    <td class="movies-cell" title="${movies}">${movies}</td>
+                    <td>${birthDate}</td>
+                    <td>${dcaStatus}</td>
+                `;
+
+                tbody.appendChild(row);
+            });
+        }
+
+        // Arama yapma
+        function filterLocalData() {
+            const input = document.getElementById('name_search').value.toLowerCase();
+            
+            const filtered = allDirectors.filter(dir => {
+                const name = dir.director_name ? dir.director_name.toLowerCase() : '';
+                // Hem isme hem de filmlere göre arama yapabilir (opsiyonel)
+                const movies = dir.movies ? dir.movies.toLowerCase() : '';
+                
+                return name.includes(input) || movies.includes(input);
+            });
+
+            renderTable(filtered);
+        }
+    </script>
+</body>
+</html>

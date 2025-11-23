@@ -5,6 +5,7 @@ from routes.film_routes import film_bp
 # Diğer ekip üyelerinin rotalarını da buraya import edin (örnek olarak yorum satırında)
 from routes.actor_routes import actor_bp
 # from routes.actor_routes import actor_bp 
+from routes.director_routes import director_bp
 
 app = Flask(__name__)
 # Uygulama başlangıcında havuzu al
@@ -14,7 +15,8 @@ app.db_pool = global_db_pool # Havuzu app nesnesine ekle (kolay erişim için)
 # Rotaları kaydetme ve çalıştırma kısmı aynı kalır.
 app.register_blueprint(film_bp, url_prefix='/api')
 app.register_blueprint(actor_bp, url_prefix='/api')
-# app.register_blueprint(director_bp, url_prefix='/api')
+
+app.register_blueprint(director_bp, url_prefix='/api')
 
 if __name__ == '__main__':
     if global_db_pool:
