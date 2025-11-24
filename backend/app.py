@@ -6,6 +6,7 @@ from routes.film_routes import film_bp
 from routes.actor_routes import actor_bp
 # from routes.actor_routes import actor_bp 
 from routes.director_routes import director_bp
+from routes.reviewer_routes import reviewer_bp
 
 app = Flask(__name__)
 # Uygulama başlangıcında havuzu al
