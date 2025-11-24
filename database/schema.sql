@@ -1,8 +1,88 @@
 -- schema.sql
 -- Tüm tabloların CREATE komutları bu dosyada toplanır.
 
+
 -- ----------------------------------------------------
--- 1. Ahmed Said Gülşen, SORUMLULUK ALANI: Film Tablosu
+-- 1. Muhammet Ali, SORUMLULUK ALANI: Country ve Country_Film Tabloları
+-- ----------------------------------------------------
+CREATE TABLE Country (
+    -- Primary Key
+    country_id INT PRIMARY KEY AUTO_INCREMENT,
+    
+    -- Non Key Fields
+    population BIGINT,
+    continent VARCHAR(50),
+    development_level VARCHAR(50),
+    country_code VARCHAR(10) NOT NULL UNIQUE,
+    location_link VARCHAR(500)
+);
+
+
+-- ----------------------------------------------------
+-- 2. Muhammet Emir Yüce, SORUMLULUK ALANI: Director Tablosu
+-- ----------------------------------------------------
+CREATE TABLE Director (
+    -- Primary Key
+    director_id INT PRIMARY KEY AUTO_INCREMENT,
+    
+    -- Foreign Key
+    country_id INT NOT NULL,
+
+    -- Non Key Fields
+    director_name VARCHAR(255) NOT NULL,
+    director_birthdate DATE, -- Varsayım: NULL olabilir
+    member_of_dca BOOLEAN,   
+
+    -- References
+    FOREIGN KEY (country_id) REFERENCES Country(country_id)
+);
+
+
+-- ----------------------------------------------------------------------------
+-- 3. Ahmet Faruk Taşkesen, SORUMLULUK ALANI: Actor Tablosu, Film-Actor Tablosu
+-- ----------------------------------------------------------------------------
+CREATE TABLE Actor 
+(
+    -- Primary Key
+    actor_id INT PRIMARY KEY AUTO_INCREMENT,
+
+    -- Foreign Key
+    country_id INT NOT NULL,
+
+    -- Non Key
+    actor_name VARCHAR(255) NOT NULL,
+    actor_facebook_like INT,
+    actor_birthdate DATE NOT NULL,
+
+    -- References
+    FOREIGN KEY (country_id) REFERENCES Country(country_id)
+);
+
+
+
+---------------------------------------------------------------
+-- 4. Demirel Muhammed , SORUMLULUK ALANI: Reviewer Tablosu
+-- --------------------------------------------------------------
+CREATE TABLE Reviewer
+(
+    -- Priamary Key
+    reviewer_id INT PRIMARY KEY,
+
+    -- Foreing Key
+    country_id INT NOT NULL,
+
+    -- Non Key
+    reviewer_birthdate DATE NOT NULL,
+    gender VARCHAR(10) NOT NULL,
+    education_level VARCHAR(30) NOT NULL,
+
+    -- References
+    FOREIGN KEY (country_id) REFERENCES Country(country_id)
+);
+
+
+-- ----------------------------------------------------
+-- 5. Ahmed Said Gülşen, SORUMLULUK ALANI: Film Tablosu
 -- ----------------------------------------------------
 CREATE TABLE Film (
     -- Birincil Anahtar (Primary Key)
@@ -38,26 +118,9 @@ CREATE TABLE Film (
 );
 
 
--- ----------------------------------------------------------------------------
--- 2. Ahmet Faruk Taşkesen, SORUMLULUK ALANI: Actor Tablosu, Film-Actor Tablosu
--- ----------------------------------------------------------------------------
-CREATE TABLE Actor 
-(
-    -- Primary Key
-    actor_id INT PRIMARY KEY AUTO_INCREMENT,
-
-    -- Foreign Key
-    country_id INT NOT NULL,
-
-    -- Non Key
-    actor_name VARCHAR(255) NOT NULL,
-    actor_facebook_like INT,
-    actor_birthdate DATE NOT NULL,
-
-    -- References
-    FOREIGN KEY (country_id) REFERENCES Country(country_id)
-);
-
+-- ----------------------------------------------------
+-- Film-Actor Tablosu
+-- ----------------------------------------------------
 CREATE TABLE film_actor
 (
     film_id INT NOT NULL,
@@ -70,25 +133,10 @@ CREATE TABLE film_actor
     FOREIGN KEY (actor_id) REFERENCES Actor(actor_id)
 );
 
--- ----------------------------------------------------
--- 3. Muhammet Emir Yüce, SORUMLULUK ALANI: Director Tablosu
--- ----------------------------------------------------
-CREATE TABLE Director (
-    -- Primary Key
-    director_id INT PRIMARY KEY AUTO_INCREMENT,
-    
-    -- Foreign Key
-    country_id INT NOT NULL,
 
-    -- Non Key Fields
-    director_name VARCHAR(255) NOT NULL,
-    director_birthdate DATE, -- Varsayım: NULL olabilir
-    member_of_dca BOOLEAN,   
-
-    -- References
-    FOREIGN KEY (country_id) REFERENCES Country(country_id)
-);
-
+-----------------------------------------------------
+-- Director_Film Tablosu
+-- -----------------------------------------------------
 CREATE TABLE director_film (
     film_id INT NOT NULL,
     director_id INT NOT NULL,
@@ -100,21 +148,11 @@ CREATE TABLE director_film (
     FOREIGN KEY (director_id) REFERENCES Director(director_id)
 );
 
--- ----------------------------------------------------
--- 4. Muhammet Ali, SORUMLULUK ALANI: Country ve Country_Film Tabloları
--- ----------------------------------------------------
-CREATE TABLE Country (
-    -- Primary Key
-    country_id INT PRIMARY KEY AUTO_INCREMENT,
-    
-    -- Non Key Fields
-    population BIGINT,
-    continent VARCHAR(50),
-    development_level VARCHAR(50),
-    country_code VARCHAR(10) NOT NULL UNIQUE,
-    location_link VARCHAR(500)
-);
 
+
+-- ----------------------------------------------------
+-- Country_Film Tablosu
+-- ----------------------------------------------------
 CREATE TABLE Country_Film (
     country_id INT NOT NULL,
     film_id INT NOT NULL,
@@ -126,21 +164,24 @@ CREATE TABLE Country_Film (
     FOREIGN KEY (film_id) REFERENCES Film(film_id)
 );
 
--- 5. Demirel Muhammed , SORUMLULUK ALANI: Reviewer Tablosu
--- --------------------------------------------------------------
-CREATE TABLE Reviewer
-(
-    -- Priamary Key
-    reviewer_id INT PRIMARY KEY,
 
-    -- Foreing Key
-    country_id INT NOT NULL,
 
-    -- Non Key
-    reviewer_birthdate DATE NOT NULL,
-    gender VARCHAR(10) NOT NULL,
-    education_level VARCHAR(30) NOT NULL,
 
-    -- References
-    FOREIGN KEY (country_id) REFERENCES Country(country_id)
-);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
