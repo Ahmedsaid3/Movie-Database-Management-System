@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Film Listesi ve Filtreleme</title>
+    <title>Movie List and Filtering</title>
     <style>
-        /* Basit CSS stilleri buraya */
+        /* Basic CSS styles here */
         body { font-family: Arial, sans-serif; padding: 20px; }
         .filter-panel { margin-bottom: 20px; padding: 15px; border: 1px solid #ccc; }
         .film-list { border-collapse: collapse; width: 100%; }
@@ -13,38 +13,38 @@
 </head>
 <body>
 
-    <h1>Film Listesi (READ)</h1>
+    <h1>Movie List (READ)</h1>
 
     <div class="filter-panel">
-        <h2>Filtrele</h2>
+        <h2>Filter</h2>
         
-        <label for="title_search">Film Adı:</label>
-        <input type="text" id="title_search" placeholder="Örn: Zootopia">
+        <label for="title_search">Movie Title:</label>
+        <input type="text" id="title_search" placeholder="E.g., Zootopia">
         
-        <label for="year_select">Yıl:</label>
+        <label for="year_select">Year:</label>
         <select id="year_select">
-            <option value="">Tümü</option>
+            <option value="">All</option>
             </select>
         
         <fieldset>
-            <legend>Sıralama:</legend>
+            <legend>Sort By:</legend>
             <input type="radio" id="imdb" name="sort_by" value="imdb_rating" checked>
-            <label for="imdb">IMDb Puanı</label>
+            <label for="imdb">IMDb Rating</label>
             <input type="radio" id="year" name="sort_by" value="year">
-            <label for="year">Yıl</label>
+            <label for="year">Year</label>
         </fieldset>
         
-        <button onclick="fetchFilms()">Filtrele & Güncelle</button>
+        <button onclick="fetchFilms()">Filter & Update</button>
     </div>
 
     <table id="film_table" class="film-list">
         <thead>
             <tr>
                 <th>ID</th>
-                <th>Başlık</th>
-                <th>Yıl</th>
-                <th>IMDb Puanı</th>
-                <th>Aksiyon</th>
+                <th>Title</th>
+                <th>Year</th>
+                <th>IMDb Rating</th>
+                <th>Action</th>
             </tr>
         </thead>
         <tbody>
@@ -52,10 +52,10 @@
     </table>
 
     <script>
-        // JavaScript kodu buraya gelecek
+        // JavaScript code goes here
 
         document.addEventListener('DOMContentLoaded', () => {
-            // Yılları dinamik olarak doldur (Örn: 2010'dan 2016'ya)
+            // Populate years dynamically (E.g., 2010 to 2016)
             const yearSelect = document.getElementById('year_select');
             for (let year = 2016; year >= 2010; year--) {
                 const option = document.createElement('option');
@@ -64,25 +64,26 @@
                 yearSelect.appendChild(option);
             }
             
-            // Sayfa yüklendiğinde verileri çek
+            // Fetch data when the page loads
             fetchFilms(); 
         });
 
 
         function fetchFilms() {
-            // 1. Filtre değerlerini al
+            // 1. Get filter values
             const title = document.getElementById('title_search').value;
             const year = document.getElementById('year_select').value;
             const sortBy = document.querySelector('input[name="sort_by"]:checked').value;
             
-            // 2. Query String (Sorgu Parametreleri) oluştur
-            // Örnek: /api/films?title=la&year=2016&sort=imdb_rating
+            // 2. Create Query String 
+            // Example: /api/films?title=la&year=2016&sort=imdb_rating
             const url = `/api/films?title=${title}&year=${year}&sort=${sortBy}`;
             
-            // 3. API'den verileri çek
+            // 3. Fetch data from the API
             fetch(url)
                 .then(response => {
                     if (!response.ok) {
+                        // Throw an error if the HTTP status is not 200-299
                         throw new Error('Network response was not ok');
                     }
                     return response.json();
@@ -91,19 +92,19 @@
                     renderTable(data);
                 })
                 .catch(error => {
-                    console.error('Veri çekme hatası:', error);
+                    console.error('Data fetching error:', error);
                     document.getElementById('film_table').querySelector('tbody').innerHTML = 
-                        '<tr><td colspan="5">Veriler yüklenemedi. API hatası.</td></tr>';
+                        '<tr><td colspan="5">Could not load data. API error.</td></tr>';
                 });
         }
 
 
         function renderTable(films) {
             const tbody = document.getElementById('film_table').querySelector('tbody');
-            tbody.innerHTML = ''; // Tabloyu temizle
+            tbody.innerHTML = ''; // Clear the table
 
             if (films.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5">Filtrelere uygun film bulunamadı.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="5">No movies found matching the filters.</td></tr>';
                 return;
             }
 
@@ -114,9 +115,9 @@
                 row.insertCell().textContent = film.year;
                 row.insertCell().textContent = film.imdb_rating;
                 
-                // Aksiyon butonu: Her satırda DELETE/UPDATE için link veya buton olabilir
+                // Action buttons: Can be a link or button for DELETE/UPDATE 
                 const actionCell = row.insertCell();
-                actionCell.innerHTML = `<a href="/films/edit/${film.film_id}">Düzenle</a>`;
+                actionCell.innerHTML = `<a href="/films/edit/${film.film_id}">Edit</a>`;
             });
         }
     </script>
