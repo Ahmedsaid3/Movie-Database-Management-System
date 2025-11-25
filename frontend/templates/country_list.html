@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ülke Listesi</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+
+        h1 {
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        /* Filtreleme Paneli */
+        .filter-panel {
+            background: #ffffff;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .filter-panel input,
+        .filter-panel select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            width: 200px;
+            font-size: 14px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+            transition: opacity 0.3s;
+        }
+
+        .btn-refresh { background-color: #3498db; }
+        .btn-refresh:hover { opacity: 0.9; }
+
+        /* Tablo Yapısı */
+        .table-container {
+            overflow-x: auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background-color: #343a40;
+            color: #ffffff;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        /* Badge tasarımları */
+        .badge {
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        .badge-developed { background-color: #e8f5e9; color: #2e7d32; }
+        .badge-developing { background-color: #fff8e1; color: #f9a825; }
+        .badge-underdeveloped { background-color: #ffebee; color: #c62828; }
+    </style>
+</head>
+
+<body>
+
+    <h1>🌍 Ülke Arşivi</h1>
+
+    <div class="filter-panel">
+        <input type="text" id="code_search" placeholder="Ülke Kodu (Örn: US, TR, FR)" />
+
+        <select id="continent_select">
+            <option value="">Kıta (Tümü)</option>
+            <option value="Europe">Europe</option>
+            <option value="Asia">Asia</option>
+            <option value="Africa">Africa</option>
+            <option value="North America">North America</option>
+            <option value="South America">South America</option>
+            <option value="Oceania">Oceania</option>
+        </select>
+
+        <select id="dev_select">
+            <option value="">Gelişmişlik (Tümü)</option>
+            <option value="Developed">Developed</option>
+            <option value="Developing">Developing</option>
+            <option value="Underdeveloped">Underdeveloped</option>
+        </select>
+
+        <button class="btn btn-refresh" onclick="fetchCountries()">Filtrele</button>
+    </div>
+
+    <div class="table-container">
+        <table id="country_table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Kod</th>
+                    <th>Nüfus</th>
+                    <th>Kıta</th>
+                    <th>Gelişmişlik</th>
+                    <th>Harita</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td colspan="6" style="text-align:center;">Veriler yükleniyor...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", fetchCountries);
+
+        function fetchCountries() {
+            const code = document.getElementById("code_search").value;
+            const continent = document.getElementById("continent_select").value;
+            const dev = document.getElementById("dev_select").value;
+
+            const url = `http://localhost:5000/api/countries?code=${code}&continent=${continent}&dev=${dev}`;
+
+            fetch(url)
+                .then(r => r.json())
+                .then(json => {
+                    renderTable(json.data);
+                })
+                .catch(err => {
+                    console.error("Hata:", err);
+                });
+        }
+
+        function renderTable(countries) {
+            const tbody = document.querySelector("#country_table tbody");
+            tbody.innerHTML = "";
+
+            if (!countries || countries.length === 0) {
+                tbody.innerHTML = "<tr><td colspan='6' style='text-align:center;'>Kayıt bulunamadı.</td></tr>";
+                return;
+            }
+
+            countries.forEach(c => {
+                const row = document.createElement("tr");
+
+                const devBadge =
+                    c.development_level === "Developed"
+                        ? `<span class="badge badge-developed">Developed</span>`
+                        : c.development_level === "Developing"
+                        ? `<span class="badge badge-developing">Developing</span>`
+                        : `<span class="badge badge-underdeveloped">Underdeveloped</span>`;
+
+                row.innerHTML = `
+                    <td>${c.country_id}</td>
+                    <td><strong>${c.country_code}</strong></td>
+                    <td>${c.population.toLocaleString('tr-TR')}</td>
+                    <td>${c.continent}</td>
+                    <td>${devBadge}</td>
+                    <td>${c.location_link ? `<a href="${c.location_link}" target="_blank">Harita</a>` : "-"}</td>
+                `;
+
+                tbody.appendChild(row);
+            });
+        }
+    </script>
+
+</body>
+</html>
