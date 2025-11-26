@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Yönetmen Listesi</title>
+    <title>Director List</title>
     
     <style>
         body { 
@@ -20,7 +20,7 @@
             padding-bottom: 10px;
         }
 
-        /* Filtreleme Paneli */
+        /* Filter Panel */
         .filter-panel {
             background: #ffffff;
             padding: 20px;
@@ -53,7 +53,7 @@
         .btn-refresh { background-color: #28a745; }
         .btn-refresh:hover { opacity: 0.9; }
 
-        /* Tablo Yapısı */
+        /* Table Structure */
         .table-container {
             overflow-x: auto;
             background: white;
@@ -84,17 +84,17 @@
             background-color: #f1f1f1;
         }
 
-        /* Film İsimleri Hücresi */
+        /* Movie Names Cell */
         .movies-cell {
             color: #555;
             font-style: italic;
-            max-width: 350px; /* Çok genişlerse daralt */
+            max-width: 350px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
         
-        /* Üzerine gelince filmlerin tamamını göster */
+        /* Show full movies on hover */
         .movies-cell:hover {
             white-space: normal;
             position: relative;
@@ -103,7 +103,7 @@
             box-shadow: 0 2px 5px rgba(0,0,0,0.1);
         }
 
-        /* Üyelik Durumu Renkleri */
+        /* Status Badge Colors */
         .status-badge {
             padding: 5px 10px;
             border-radius: 15px;
@@ -116,13 +116,13 @@
 </head>
 <body>
 
-    <h1>🎬 Yönetmen Arşivi</h1>
+    <h1>🎬 Director Archive</h1>
 
     <div class="filter-panel">
-        <label for="name_search">🔍 Yönetmen Ara:</label>
-        <input type="text" id="name_search" placeholder="İsim yazın (örn: Nolan, Tarantino)..." onkeyup="filterLocalData()">
+        <label for="name_search">🔍 Search Director:</label>
+        <input type="text" id="name_search" placeholder="Type a name (e.g. Nolan, Tarantino)..." onkeyup="filterLocalData()">
         
-        <button class="btn btn-refresh" onclick="fetchDirectors()">Listeyi Yenile</button>
+        <button class="btn btn-refresh" onclick="fetchDirectors()">Refresh List</button>
     </div>
 
     <div class="table-container">
@@ -130,15 +130,15 @@
             <thead>
                 <tr>
                     <th style="width: 50px;">ID</th>
-                    <th>Yönetmen Adı</th>
-                    <th>Ülke</th>
-                    <th>Çektiği Filmler</th>
-                    <th>Doğum Tarihi</th>
-                    <th>DCA Üyesi?</th>
+                    <th>Director Name</th>
+                    <th>Country</th>
+                    <th>Filmography</th>
+                    <th>Birth Date</th>
+                    <th>DCA Member?</th>
                 </tr>
             </thead>
             <tbody>
-                <tr><td colspan="6" style="text-align:center;">Veriler yükleniyor...</td></tr>
+                <tr><td colspan="6" style="text-align:center;">Loading data...</td></tr>
             </tbody>
         </table>
     </div>
@@ -150,12 +150,12 @@
             fetchDirectors();
         });
 
-        // Backend'den veri çek
+        // Fetch data from Backend
         function fetchDirectors() {
-            // Blueprint prefix'ine dikkat (örn: /api/directors olabilir)
-            fetch('/directors')
+            // Note the /api prefix since it's defined in app.py
+            fetch('/api/directors')
                 .then(response => {
-                    if (!response.ok) throw new Error('API Hatası');
+                    if (!response.ok) throw new Error('API Error: ' + response.status);
                     return response.json();
                 })
                 .then(data => {
@@ -163,43 +163,55 @@
                     renderTable(allDirectors);
                 })
                 .catch(error => {
-                    console.error('Hata:', error);
+                    console.error('Error:', error);
                     document.querySelector('#director_table tbody').innerHTML = 
-                        '<tr><td colspan="6" style="color:red; text-align:center;">Bağlantı Hatası!</td></tr>';
+                        '<tr><td colspan="6" style="color:red; text-align:center;">' + 
+                        'Connection Failed (Check Backend) <br> Error: ' + error.message + 
+                        '</td></tr>';
                 });
         }
 
-        // Tabloyu çiz
+        // Render Table
         function renderTable(data) {
             const tbody = document.querySelector('#director_table tbody');
             tbody.innerHTML = '';
 
             if (data.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Sonuç bulunamadı.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No results found.</td></tr>';
                 return;
             }
 
             data.forEach(dir => {
                 const row = document.createElement('tr');
 
-                // Tarih düzeltme
+                // Date Formatting (Using English Locale)
                 let birthDate = '-';
                 if (dir.director_birthdate) {
-                    birthDate = new Date(dir.director_birthdate).toLocaleDateString('tr-TR');
+                    const d = new Date(dir.director_birthdate);
+                    if (!isNaN(d.getTime())) {
+                        birthDate = d.toLocaleDateString('en-US', {
+                            year: 'numeric', month: 'long', day: 'numeric'
+                        });
+                    } else {
+                        birthDate = dir.director_birthdate;
+                    }
                 }
 
-                // Üyelik rozeti
+                // Membership Badge
                 const dcaStatus = dir.member_of_dca 
-                    ? '<span class="status-badge status-yes">Evet</span>' 
-                    : '<span class="status-badge status-no">Hayır</span>';
+                    ? '<span class="status-badge status-yes">Yes</span>' 
+                    : '<span class="status-badge status-no">No</span>';
 
-                // Film listesi kontrolü
-                const movies = dir.movies ? dir.movies : '-';
+                // Movie List Check
+                const movies = dir.movies ? dir.movies : '<span style="color:#aaa; font-style:italic;">No records</span>';
+                
+                // Country Check
+                const country = dir.country_name ? dir.country_name : 'Unknown';
 
                 row.innerHTML = `
                     <td>${dir.director_id}</td>
                     <td><strong>${dir.director_name}</strong></td>
-                    <td>${dir.country_name || 'Bilinmiyor'}</td>
+                    <td>${country}</td>
                     <td class="movies-cell" title="${movies}">${movies}</td>
                     <td>${birthDate}</td>
                     <td>${dcaStatus}</td>
@@ -209,13 +221,12 @@
             });
         }
 
-        // Arama yapma
+        // Search Function
         function filterLocalData() {
             const input = document.getElementById('name_search').value.toLowerCase();
             
             const filtered = allDirectors.filter(dir => {
                 const name = dir.director_name ? dir.director_name.toLowerCase() : '';
-                // Hem isme hem de filmlere göre arama yapabilir (opsiyonel)
                 const movies = dir.movies ? dir.movies.toLowerCase() : '';
                 
                 return name.includes(input) || movies.includes(input);
