@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <title>Oyuncu Listesi</title>
+    <title>Actor List</title>
     <style>
         body { font-family: Arial, sans-serif; padding: 20px; }
         .filter-panel { margin-bottom: 20px; padding: 15px; border: 1px solid #ccc; }
@@ -12,25 +12,25 @@
 </head>
 <body>
 
-    <h1>Oyuncu Listesi (READ)</h1>
+    <h1>Actor List (READ)</h1>
 
     <div class="filter-panel">
-        <h2>Filtrele</h2>
+        <h2>Filter</h2>
         
-        <label for="name_search">Oyuncu Adı:</label>
+        <label for="name_search">Actor Name:</label>
         <input type="text" id="name_search" placeholder="Örn: Brad Pitt">
         
-        <button onclick="fetchActors()">Ara & Getir</button>
+        <button onclick="fetchActors()">Search & Fetch</button>
     </div>
 
     <table id="actor_table" class="actor-list">
         <thead>
             <tr>
                 <th>ID</th>
-                <th>Oyuncu Adı</th>
-                <th>Facebook Beğeni</th>
-                <th>Ülke ID</th>
-                <th>İşlemler</th>
+                <th>Actor Name</th>
+                <th>Facebook Likes</th>
+                <th>Country ID</th>
+                <th>Actions</th>
             </tr>
         </thead>
         <tbody>
