@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <title>Actor List</title>
@@ -8,6 +8,10 @@
         .filter-panel { margin-bottom: 20px; padding: 15px; border: 1px solid #ccc; }
         .actor-list { border-collapse: collapse; width: 100%; }
         .actor-list th, .actor-list td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        
+        /* Sayfalama butonları için stil */
+        #pagination-controls { margin-top: 20px; text-align: center; }
+        button:disabled { background-color: #cccccc; cursor: not-allowed; }
     </style>
 </head>
 <body>
@@ -18,7 +22,7 @@
         <h2>Filter</h2>
         
         <label for="name_search">Actor Name:</label>
-        <input type="text" id="name_search" placeholder="Örn: Brad Pitt">
+        <input type="text" id="name_search" placeholder="Ex: Brad Pitt">
         
         <button onclick="fetchActors()">Search & Fetch</button>
     </div>
@@ -30,6 +34,7 @@
                 <th>Actor Name</th>
                 <th>Facebook Likes</th>
                 <th>Country ID</th>
+                <th>Continent</th>
                 <th>Actions</th>
             </tr>
         </thead>
@@ -37,33 +42,63 @@
             </tbody>
     </table>
 
+    <div id="pagination-controls">
+        <button id="prevBtn" onclick="changePage(-1)" disabled>Previous</button>
+        <span id="pageIndicator" style="margin: 0 15px; font-weight: bold;">Page 1</span>
+        <button id="nextBtn" onclick="changePage(1)">Next</button>
+    </div>
+
     <script>
+        // --- DEĞİŞKENLER ---
+        let currentPage = 1; 
+        const itemsPerPage = 10; 
+
         document.addEventListener('DOMContentLoaded', () => {
             fetchActors(); 
         });
 
+        // --- SAYFA DEĞİŞTİRME FONKSİYONU ---
+        function changePage(step) {
+            currentPage += step;
+            if (currentPage < 1) currentPage = 1;
+
+            // Arayüzü güncelle
+            document.getElementById('pageIndicator').textContent = `Page ${currentPage}`;
+            document.getElementById('prevBtn').disabled = (currentPage === 1);
+
+            // Yeni veriyi çek
+            fetchActors();
+        }
+
         function fetchActors() {
-            // 1. Filtre değerini al
             const name = document.getElementById('name_search').value;
             
-            // 2. Query String oluştur
-            // API adresine dikkat: /api/actors
-            const url = `/api/actors?name=${name}`;
+            // --- URL DÜZELTMESİ ---
+            // TAM ADRES kullanıyoruz.
+            // Ayrıca page ve size parametrelerini de gönderiyoruz.
+            const url = `http://127.0.0.1:5000/api/actors?name=${name}&page=${currentPage}&size=${itemsPerPage}`;
             
-            // 3. API'den verileri çek
             fetch(url)
                 .then(response => {
-                    if (!response.ok) throw new Error('Bağlantı hatası');
+                    if (!response.ok) throw new Error('Connection error');
                     return response.json();
                 })
-                .then(data => {
-                    // data.data çünkü API { page:1, data: [...] } formatında dönüyor
-                    renderTable(data.data); 
+                .then(responseObj => {
+                    // Backend { page:..., data: [...] } formatında döndüğü için
+                    const actors = responseObj.data ? responseObj.data : [];
+                    renderTable(actors); 
+                    
+                    // Eğer gelen veri sayısı 10'dan azsa "Next" butonunu kapatabiliriz (Opsiyonel)
+                    if (actors.length < itemsPerPage) {
+                        document.getElementById('nextBtn').disabled = true;
+                    } else {
+                        document.getElementById('nextBtn').disabled = false;
+                    }
                 })
                 .catch(error => {
-                    console.error('Hata:', error);
+                    console.error('Error:', error);
                     document.querySelector('#actor_table tbody').innerHTML = 
-                        '<tr><td colspan="5">Veriler yüklenemedi.</td></tr>';
+                        '<tr><td colspan="6">Failed to load data. API error.</td></tr>';
                 });
         }
 
@@ -72,7 +107,7 @@
             tbody.innerHTML = ''; 
 
             if (!actors || actors.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5">Oyuncu bulunamadı.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="6">No actors found.</td></tr>';
                 return;
             }
 
@@ -80,11 +115,12 @@
                 const row = tbody.insertRow();
                 row.insertCell().textContent = actor.actor_id;
                 row.insertCell().textContent = actor.actor_name;
-                row.insertCell().textContent = actor.actor_facebook_like || '-'; // Boşsa - koy
-                row.insertCell().textContent = actor.country_id || '-';
+                row.insertCell().textContent = actor.actor_facebook_like || '-'; 
+                row.insertCell().textContent = actor.country_code || '-'; // country_id yerine kodu göstermek daha şık
+                row.insertCell().textContent = actor.continent || '-';
                 
                 const actionCell = row.insertCell();
-                actionCell.innerHTML = `<button>Detay</button>`;
+                actionCell.innerHTML = `<button>Details</button>`;
             });
         }
     </script>
