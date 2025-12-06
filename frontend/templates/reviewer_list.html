@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Reviewer Listesi ve Filtreleme</title>
+    <title>Reviewer List and Filtering</title>
     <style>
-        /* Senin orijinal basit CSS stillerin */
+        /* Your original simple CSS styles */
         body { font-family: Arial, sans-serif; padding: 20px; }
         .filter-panel { margin-bottom: 20px; padding: 15px; border: 1px solid #ccc; }
         .film-list { border-collapse: collapse; width: 100%; }
@@ -13,51 +13,51 @@
 </head>
 <body>
 
-    <h1>Reviewer Listesi (READ)</h1>
+    <h1>Reviewer List (READ)</h1>
 
     <div class="filter-panel">
-        <h2>Filtrele</h2>
+        <h2>Filter</h2>
         
         <label for="id_search">Reviewer ID:</label>
-        <input type="number" id="id_search" placeholder="Örn: 101">
+        <input type="number" id="id_search" placeholder="Ex: 101">
         
-        <label for="gender_select">Cinsiyet:</label>
+        <label for="gender_select">Gender:</label>
         <select id="gender_select">
-            <option value="">Tümü</option>
-            <option value="Male">Erkek</option>
-            <option value="Female">Kadın</option>
+            <option value="">All</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
         </select>
 
-        <label for="education_select">Eğitim:</label>
+        <label for="education_select">Education Level:</label>
         <select id="education_select">
-            <option value="">Tümü</option>
-            <option value="High School">Lise</option>
-            <option value="Bachelor">Lisans</option>
-            <option value="Master">Yüksek Lisans</option>
-            <option value="PhD">Doktora</option>
+            <option value="">All</option>
+            <option value="High School">High School</option>
+            <option value="Associate">Associate Degree</option> <option value="Bachelor">Bachelor's Degree</option>
+            <option value="Master">Master's Degree</option>
+            <option value="PhD">PhD</option>
         </select>
         
         <fieldset>
-            <legend>Sıralama:</legend>
+            <legend>Sort By:</legend>
             <input type="radio" id="sort_id" name="sort_by" value="reviewer_id" checked>
             <label for="sort_id">ID</label>
             
             <input type="radio" id="sort_birth" name="sort_by" value="reviewer_birthdate">
-            <label for="sort_birth">Doğum Tarihi</label>
+            <label for="sort_birth">Birth Date</label>
         </fieldset>
         
-        <button onclick="fetchReviewers()">Filtrele & Güncelle</button>
+        <button onclick="fetchReviewers()">Filter & Update</button>
     </div>
 
     <table id="reviewer_table" class="film-list">
         <thead>
             <tr>
                 <th>ID</th>
-                <th>Ülke ID</th>
-                <th>Doğum Tarihi</th>
-                <th>Cinsiyet</th>
-                <th>Eğitim</th>
-                <th>Aksiyon</th>
+                <th>Country ID</th>
+                <th>Birth Date</th>
+                <th>Gender</th>
+                <th>Education Level</th>
+                <th>Action</th>
             </tr>
         </thead>
         <tbody>
@@ -66,26 +66,26 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            // Sayfa yüklendiğinde verileri çek
+            // Fetch data when page loads
             fetchReviewers(); 
         });
 
         function fetchReviewers() {
-            // 1. Filtre değerlerini al
+            // 1. Get filter values
             const id = document.getElementById('id_search').value;
             const gender = document.getElementById('gender_select').value;
             const education = document.getElementById('education_select').value;
             const sortBy = document.querySelector('input[name="sort_by"]:checked').value;
             
-            // 2. Query String oluştur (Reviewer parametrelerine göre)
+            // 2. Create Query String (Based on Reviewer parameters)
             const url = `/api/reviewers?id=${id}&gender=${gender}&education=${education}&sort=${sortBy}`;
             
-            // 3. API'den verileri çek
+            // 3. Fetch data from API
             fetch(url)
                 .then(response => {
                     if (!response.ok) {
                         // throw new Error('Network response was not ok');
-                        return []; // API yoksa hata vermemesi için boş liste
+                        return []; // Return empty list to avoid error if API is missing
                     }
                     return response.json();
                 })
@@ -93,33 +93,33 @@
                     renderTable(data);
                 })
                 .catch(error => {
-                    console.error('Veri çekme hatası:', error);
+                    console.error('Data fetch error:', error);
                     document.getElementById('reviewer_table').querySelector('tbody').innerHTML = 
-                        '<tr><td colspan="6">Veriler yüklenemedi. API hatası.</td></tr>';
+                        '<tr><td colspan="6">Data could not be loaded. API error.</td></tr>';
                 });
         }
 
         function renderTable(reviewers) {
             const tbody = document.getElementById('reviewer_table').querySelector('tbody');
-            tbody.innerHTML = ''; // Tabloyu temizle
+            tbody.innerHTML = ''; // Clear table
 
             if (!reviewers || reviewers.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6">Filtrelere uygun kayıt bulunamadı.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="6">No records found matching the filters.</td></tr>';
                 return;
             }
 
             reviewers.forEach(rev => {
                 const row = tbody.insertRow();
-                // Senin Reviewer tablosunun sütunları
+                // Columns for Reviewer table
                 row.insertCell().textContent = rev.reviewer_id;
                 row.insertCell().textContent = rev.country_id;
                 row.insertCell().textContent = rev.reviewer_birthdate;
                 row.insertCell().textContent = rev.gender;
                 row.insertCell().textContent = rev.education_level;
                 
-                // Aksiyon butonu
+                // Action button
                 const actionCell = row.insertCell();
-                actionCell.innerHTML = `<a href="/reviewers/edit/${rev.reviewer_id}">Düzenle</a>`;
+                actionCell.innerHTML = `<a href="/reviewers/edit/${rev.reviewer_id}">Edit</a>`;
             });
         }
     </script>

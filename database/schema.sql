@@ -80,6 +80,22 @@ CREATE TABLE Reviewer
     FOREIGN KEY (country_id) REFERENCES Country(country_id)
 );
 
+-- ----------------------------------------------------
+-- Film-Reviewer Tablosu (Ara Tablo)
+-- ----------------------------------------------------
+CREATE TABLE film_reviewer(
+    reviewer_id INT,
+    film_id INT,
+
+    --  tekrar eden film eleştirmen ikililerini engeller
+    PRIMARY KEY (reviewer_id, film_id),
+
+    -- References
+    FOREIGN KEY (reviewer_id) REFERENCES Reviewer(reviewer_id),
+    -- Film tablosunun önceden oluşturulmuş olması gerekir.
+    FOREIGN KEY (film_id) REFERENCES Film(film_id)
+);
+
 
 -- ----------------------------------------------------
 -- 5. Ahmed Said Gülşen, SORUMLULUK ALANI: Film Tablosu
