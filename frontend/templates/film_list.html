@@ -50,12 +50,20 @@
         <tbody>
             </tbody>
     </table>
+    <div id="pagination-controls" style="margin-top: 20px; text-align: center;">
+        <button id="prevBtn" onclick="changePage(-1)" disabled>Previous</button>
+        <span id="pageIndicator" style="margin: 0 15px; font-weight: bold;">Page 1</span>
+        <button id="nextBtn" onclick="changePage(1)">Next</button>
+    </div>
 
     <script>
-        // JavaScript code goes here
+        // js code 
+        // --- DEĞİŞKENLER ---
+        let currentPage = 1; // Başlangıç sayfası
+        const itemsPerPage = 10; // Sayfa başına film sayısı
 
         document.addEventListener('DOMContentLoaded', () => {
-            // Populate years dynamically (E.g., 2010 to 2016)
+            // Yılları doldurma kodu (Aynen kalsın)
             const yearSelect = document.getElementById('year_select');
             for (let year = 2016; year >= 2010; year--) {
                 const option = document.createElement('option');
@@ -64,32 +72,49 @@
                 yearSelect.appendChild(option);
             }
             
-            // Fetch data when the page loads
+            // İlk açılışta verileri çek
             fetchFilms(); 
         });
 
+        // --- SAYFA DEĞİŞTİRME FONKSİYONU (YENİ) ---
+        function changePage(step) {
+            // step: -1 (Geri) veya 1 (İleri)
+            currentPage += step;
+            
+            // Sayfa 1'in altına düşmeyi engelle
+            if (currentPage < 1) currentPage = 1;
+
+            // Arayüzdeki sayfa numarasını güncelle
+            document.getElementById('pageIndicator').textContent = `Page ${currentPage}`;
+            
+            // Geri butonunu kontrol et (1. sayfadaysak pasif yap)
+            document.getElementById('prevBtn').disabled = (currentPage === 1);
+
+            // Yeni sayfanın verilerini çek
+            fetchFilms();
+        }
 
         function fetchFilms() {
-            // 1. Get filter values
             const title = document.getElementById('title_search').value;
             const year = document.getElementById('year_select').value;
             const sortBy = document.querySelector('input[name="sort_by"]:checked').value;
             
-            // 2. Create Query String 
-            // Example: /api/films?title=la&year=2016&sort=imdb_rating
-            const url = `/api/films?title=${title}&year=${year}&sort=${sortBy}`;
+            // --- URL GÜNCELLEMESİ ---
+            // Backend'e hangi sayfada olduğumuzu (page) ve kaç veri istediğimizi (limit) gönderiyoruz
+            // Not: Backend kodunuzun bu 'page' parametresini alıp işlemesi gerekecek!
+            const url = `http://127.0.0.1:5000/api/films?title=${title}&year=${year}&sort=${sortBy}&page=${currentPage}&limit=${itemsPerPage}`;
             
-            // 3. Fetch data from the API
             fetch(url)
                 .then(response => {
                     if (!response.ok) {
-                        // Throw an error if the HTTP status is not 200-299
                         throw new Error('Network response was not ok');
                     }
                     return response.json();
                 })
-                .then(data => {
-                    renderTable(data);
+                .then(responseObj => {
+                    // Backend'den gelen veri yapısına göre (.data veya direkt obje)
+                    const films = responseObj.data ? responseObj.data : responseObj;
+                    renderTable(films); 
                 })
                 .catch(error => {
                     console.error('Data fetching error:', error);
@@ -98,13 +123,18 @@
                 });
         }
 
-
         function renderTable(films) {
             const tbody = document.getElementById('film_table').querySelector('tbody');
-            tbody.innerHTML = ''; // Clear the table
+            tbody.innerHTML = ''; 
 
-            if (films.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5">No movies found matching the filters.</td></tr>';
+            // Eğer veri gelmediyse veya boşsa
+            if (!Array.isArray(films) || films.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5">No movies found on this page.</td></tr>';
+                // Eğer ileri bastık ve veri yoksa, kullanıcıyı uyarabilir veya butonu kapatabiliriz
+                if (currentPage > 1 && films.length === 0) {
+                    alert("Bu sayfada daha fazla film yok.");
+                    changePage(-1); // Otomatik geri dön
+                }
                 return;
             }
 
@@ -115,12 +145,11 @@
                 row.insertCell().textContent = film.year;
                 row.insertCell().textContent = film.imdb_rating;
                 
-                // Action buttons: Can be a link or button for DELETE/UPDATE 
                 const actionCell = row.insertCell();
                 actionCell.innerHTML = `<a href="/films/edit/${film.film_id}">Edit</a>`;
             });
         }
-    </script>
+    </script> 
 
 </body>
 </html>
