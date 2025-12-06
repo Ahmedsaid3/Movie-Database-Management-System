@@ -7,12 +7,10 @@ reviewer_bp = Blueprint('reviewers', __name__)
 def get_db_connection():
     """Veritabanı bağlantısını döndürür."""
     #MySQL bağlantısını init_app ile oluşturduğmuz havuzdan alırız
-    db_pool = current_app.extensions.get('mysqlpool')
-
+    db_pool = current_app.extensions.get('mysqlpool') or getattr(current_app, 'db_pool', None)
     if not db_pool:
         raise ConnectionError("Veritabanı bağlantısı kurulamadı. Lütfen sunucunuzu kontrol edin.")
-    
-    return db_pool.get_conn()
+    return db_pool.get_connection()
 
 @reviewer_bp.route('/reviewers', methods=['GET'])
 def get_all_reviewers():
@@ -31,7 +29,7 @@ def get_all_reviewers():
             cursor.execute(query, (size,offset))
             reviewers =cursor.fetchall()
 
-            cursor.execute("SELECT COUNT(*) AS total FROM Film;")
+            cursor.execute("SELECT COUNT(*) AS total FROM Reviewer;")
             total = cursor.fetchone()['total']
 
             return jsonify({
