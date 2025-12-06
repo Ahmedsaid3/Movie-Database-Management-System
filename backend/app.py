@@ -14,7 +14,11 @@ app = Flask(__name__)
 CORS(app)
 # Uygulama başlangıcında havuzu al
 global_db_pool = get_db_pool() 
-app.db_pool = global_db_pool # Havuzu app nesnesine ekle (kolay erişim için)
+if global_db_pool:
+    app.extensions = getattr(app, "extensions", {})
+    app.extensions['mysqlpool'] = global_db_pool
+    app.db_pool = global_db_pool
+# app.db_pool = global_db_pool # Havuzu app nesnesine ekle (kolay erişim için)
 
 # Rotaları kaydetme ve çalıştırma kısmı aynı kalır.
 app.register_blueprint(film_bp, url_prefix='/api')

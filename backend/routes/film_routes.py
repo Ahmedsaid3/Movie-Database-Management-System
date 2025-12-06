@@ -5,11 +5,11 @@ film_bp = Blueprint('films', __name__)
 
 # 2. Yardımcı Fonksiyon: Veritabanı Bağlantısı
 def get_db_connection():
-    """Veritabanı bağlantısını döndürür."""
-    db_pool = current_app.extensions.get('mysqlpool')
+    db_pool = current_app.extensions.get('mysqlpool') or getattr(current_app, 'db_pool', None)
     if not db_pool:
         raise ConnectionError("Veritabanı bağlantısı kurulamadı. Lütfen sunucunuzu kontrol edin.")
-    return db_pool.get_conn()
+    # mysql.connector.pooling.MySQLConnectionPool kullanıyorsak doğru method get_connection()
+    return db_pool.get_connection()
 
 # 3. GET Tüm Filmler Rotası
 @film_bp.route('/films', methods=['GET'])
