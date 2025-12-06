@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Ülke Listesi</title>
+    <title>Country Archive</title>
 
     <style>
         body {
@@ -20,7 +20,6 @@
             padding-bottom: 10px;
         }
 
-        /* Filtreleme Paneli */
         .filter-panel {
             background: #ffffff;
             padding: 20px;
@@ -55,7 +54,6 @@
         .btn-refresh { background-color: #3498db; }
         .btn-refresh:hover { opacity: 0.9; }
 
-        /* Tablo Yapısı */
         .table-container {
             overflow-x: auto;
             background: white;
@@ -87,7 +85,6 @@
             background-color: #f1f1f1;
         }
 
-        /* Badge tasarımları */
         .badge {
             padding: 5px 10px;
             border-radius: 8px;
@@ -102,13 +99,13 @@
 
 <body>
 
-    <h1>🌍 Ülke Arşivi</h1>
+    <h1>🌍 Country Archive</h1>
 
     <div class="filter-panel">
-        <input type="text" id="code_search" placeholder="Ülke Kodu (Örn: US, TR, FR)" />
+        <input type="text" id="code_search" placeholder="Country Code (Ex: US, TR, FR)" />
 
         <select id="continent_select">
-            <option value="">Kıta (Tümü)</option>
+            <option value="">Continent (All)</option>
             <option value="Europe">Europe</option>
             <option value="Asia">Asia</option>
             <option value="Africa">Africa</option>
@@ -118,13 +115,13 @@
         </select>
 
         <select id="dev_select">
-            <option value="">Gelişmişlik (Tümü)</option>
+            <option value="">Development Level (All)</option>
             <option value="Developed">Developed</option>
             <option value="Developing">Developing</option>
             <option value="Underdeveloped">Underdeveloped</option>
         </select>
 
-        <button class="btn btn-refresh" onclick="fetchCountries()">Filtrele</button>
+        <button class="btn btn-refresh" onclick="fetchCountries()">Filter</button>
     </div>
 
     <div class="table-container">
@@ -132,15 +129,15 @@
             <thead>
                 <tr>
                     <th>ID</th>
-                    <th>Kod</th>
-                    <th>Nüfus</th>
-                    <th>Kıta</th>
-                    <th>Gelişmişlik</th>
-                    <th>Harita</th>
+                    <th>Code</th>
+                    <th>Population</th>
+                    <th>Continent</th>
+                    <th>Development</th>
+                    <th>Map</th>
                 </tr>
             </thead>
             <tbody>
-                <tr><td colspan="6" style="text-align:center;">Veriler yükleniyor...</td></tr>
+                <tr><td colspan="6" style="text-align:center;">Loading data...</td></tr>
             </tbody>
         </table>
     </div>
@@ -161,7 +158,7 @@
                     renderTable(json.data);
                 })
                 .catch(err => {
-                    console.error("Hata:", err);
+                    console.error("Error:", err);
                 });
         }
 
@@ -170,7 +167,7 @@
             tbody.innerHTML = "";
 
             if (!countries || countries.length === 0) {
-                tbody.innerHTML = "<tr><td colspan='6' style='text-align:center;'>Kayıt bulunamadı.</td></tr>";
+                tbody.innerHTML = "<tr><td colspan='6' style='text-align:center;'>No data found.</td></tr>";
                 return;
             }
 
@@ -187,10 +184,10 @@
                 row.innerHTML = `
                     <td>${c.country_id}</td>
                     <td><strong>${c.country_code}</strong></td>
-                    <td>${c.population.toLocaleString('tr-TR')}</td>
+                    <td>${c.population.toLocaleString('en-US')}</td>
                     <td>${c.continent}</td>
                     <td>${devBadge}</td>
-                    <td>${c.location_link ? `<a href="${c.location_link}" target="_blank">Harita</a>` : "-"}</td>
+                    <td>${c.location_link ? `<a href="${c.location_link}" target="_blank">Map</a>` : "-"}</td>
                 `;
 
                 tbody.appendChild(row);
