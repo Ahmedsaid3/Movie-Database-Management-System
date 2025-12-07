@@ -6,14 +6,11 @@
 -- 1. Muhammet Ali, SORUMLULUK ALANI: Country ve Country_Film Tabloları
 -- ----------------------------------------------------
 CREATE TABLE Country (
-    -- Primary Key
     country_id INT PRIMARY KEY AUTO_INCREMENT,
-    
-    -- Non Key Fields
     population BIGINT,
     continent VARCHAR(50),
     development_level VARCHAR(50),
-    country_code VARCHAR(10) NOT NULL UNIQUE,
+    country_name VARCHAR(100) NOT NULL UNIQUE,
     location_link VARCHAR(500)
 );
 
@@ -167,7 +164,7 @@ CREATE TABLE director_film (
 
 
 -- ----------------------------------------------------
--- Country_Film Tablosu
+-- Country_Film Tablosu - Muhammet Ali'nin sorumluluğu
 -- ----------------------------------------------------
 CREATE TABLE Country_Film (
     country_id INT NOT NULL,

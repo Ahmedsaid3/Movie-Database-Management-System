@@ -94,6 +94,17 @@
         .badge-developed { background-color: #e8f5e9; color: #2e7d32; }
         .badge-developing { background-color: #fff8e1; color: #f9a825; }
         .badge-underdeveloped { background-color: #ffebee; color: #c62828; }
+
+        #pagination-controls {
+            margin-top: 20px;
+            text-align: center;
+        }
+        #pagination-controls button {
+            padding: 8px 16px;
+            margin: 0 5px;
+            font-weight: bold;
+            cursor: pointer;
+        }
     </style>
 </head>
 
@@ -102,7 +113,7 @@
     <h1>🌍 Country Archive</h1>
 
     <div class="filter-panel">
-        <input type="text" id="code_search" placeholder="Country Code (Ex: US, TR, FR)" />
+        <input type="text" id="name_search" placeholder="Country Name (Ex: USA, France)" />
 
         <select id="continent_select">
             <option value="">Continent (All)</option>
@@ -121,7 +132,7 @@
             <option value="Underdeveloped">Underdeveloped</option>
         </select>
 
-        <button class="btn btn-refresh" onclick="fetchCountries()">Filter</button>
+        <button class="btn btn-refresh" onclick="resetPage(); fetchCountries();">Filter</button>
     </div>
 
     <div class="table-container">
@@ -129,7 +140,7 @@
             <thead>
                 <tr>
                     <th>ID</th>
-                    <th>Code</th>
+                    <th>Name</th>
                     <th>Population</th>
                     <th>Continent</th>
                     <th>Development</th>
@@ -142,24 +153,49 @@
         </table>
     </div>
 
+    <div id="pagination-controls">
+        <button id="prevBtn" onclick="changePage(-1)" disabled>Previous</button>
+        <span id="pageIndicator">Page 1</span>
+        <button id="nextBtn" onclick="changePage(1)">Next</button>
+    </div>
+
     <script>
+        let currentPage = 1;
+        const itemsPerPage = 20;
+
         document.addEventListener("DOMContentLoaded", fetchCountries);
 
+        function resetPage() {
+            currentPage = 1;
+            document.getElementById("pageIndicator").textContent = `Page ${currentPage}`;
+            document.getElementById("prevBtn").disabled = true;
+        }
+
+        function changePage(step) {
+            currentPage += step;
+            if (currentPage < 1) currentPage = 1;
+            document.getElementById("pageIndicator").textContent = `Page ${currentPage}`;
+            document.getElementById("prevBtn").disabled = (currentPage === 1);
+            fetchCountries();
+        }
+
         function fetchCountries() {
-            const code = document.getElementById("code_search").value;
+            const name = document.getElementById("name_search").value;
             const continent = document.getElementById("continent_select").value;
             const dev = document.getElementById("dev_select").value;
 
-            const url = `http://localhost:5000/api/countries?code=${code}&continent=${continent}&dev=${dev}`;
+            const url =
+                `http://127.0.0.1:5000/api/countries?` +
+                `name=${name}&continent=${continent}&dev=${dev}` +
+                `&page=${currentPage}&size=${itemsPerPage}`;
 
             fetch(url)
                 .then(r => r.json())
-                .then(json => {
-                    renderTable(json.data);
+                .then(responseObj => {
+                    const countries = responseObj.data ? responseObj.data : responseObj;
+                    renderTable(countries);
                 })
-                .catch(err => {
-                    console.error("Error:", err);
-                });
+                .catch(err => console.error("Error:", err));
         }
 
         function renderTable(countries) {
@@ -183,7 +219,7 @@
 
                 row.innerHTML = `
                     <td>${c.country_id}</td>
-                    <td><strong>${c.country_code}</strong></td>
+                    <td><strong>${c.country_name}</strong></td>
                     <td>${c.population.toLocaleString('en-US')}</td>
                     <td>${c.continent}</td>
                     <td>${devBadge}</td>
