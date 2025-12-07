@@ -4,11 +4,16 @@
     <meta charset="UTF-8">
     <title>Reviewer List and Filtering</title>
     <style>
-        /* Your original simple CSS styles */
         body { font-family: Arial, sans-serif; padding: 20px; }
-        .filter-panel { margin-bottom: 20px; padding: 15px; border: 1px solid #ccc; }
-        .film-list { border-collapse: collapse; width: 100%; }
+        .filter-panel { margin-bottom: 20px; padding: 15px; border: 1px solid #ccc; background-color: #f9f9f9; }
+        .film-list { border-collapse: collapse; width: 100%; margin-bottom: 20px; }
         .film-list th, .film-list td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        
+        /* Sayfalama Butonları İçin Stil */
+        .pagination { display: flex; align-items: center; justify-content: center; gap: 15px; margin-top: 20px; }
+        .pagination button { padding: 8px 15px; cursor: pointer; background-color: #007bff; color: white; border: none; border-radius: 4px; }
+        .pagination button:disabled { background-color: #cccccc; cursor: not-allowed; }
+        .pagination span { font-weight: bold; }
     </style>
 </head>
 <body>
@@ -32,12 +37,13 @@
         <select id="education_select">
             <option value="">All</option>
             <option value="High School">High School</option>
-            <option value="Associate">Associate Degree</option> <option value="Bachelor">Bachelor's Degree</option>
+            <option value="Associate">Associate Degree</option> 
+            <option value="Bachelor">Bachelor's Degree</option>
             <option value="Master">Master's Degree</option>
             <option value="PhD">PhD</option>
         </select>
         
-        <fieldset>
+        <fieldset style="margin-top: 10px;">
             <legend>Sort By:</legend>
             <input type="radio" id="sort_id" name="sort_by" value="reviewer_id" checked>
             <label for="sort_id">ID</label>
@@ -46,14 +52,15 @@
             <label for="sort_birth">Birth Date</label>
         </fieldset>
         
-        <button onclick="fetchReviewers()">Filter & Update</button>
+        <br>
+        <button onclick="fetchReviewers(true)">Filter & Update</button>
     </div>
 
     <table id="reviewer_table" class="film-list">
         <thead>
             <tr>
                 <th>ID</th>
-                <th>Country ID</th>
+                <th>Country ID</th> 
                 <th>Birth Date</th>
                 <th>Gender</th>
                 <th>Education Level</th>
@@ -61,36 +68,61 @@
             </tr>
         </thead>
         <tbody>
-            </tbody>
+        </tbody>
     </table>
 
+    <div class="pagination">
+        <button id="btnPrev" onclick="changePage(-1)">Previous</button>
+        <span id="pageInfo">Page 1</span>
+        <button id="btnNext" onclick="changePage(1)">Next</button>
+    </div>
+
     <script>
+        // Global Değişkenler
+        let currentPage = 1;
+        const pageSize = 10; // Her sayfada kaç kayıt görünsün?
+
         document.addEventListener('DOMContentLoaded', () => {
-            // Fetch data when page loads
             fetchReviewers(); 
         });
 
-        function fetchReviewers() {
-            // 1. Get filter values
+        // Sayfa Değiştirme Fonksiyonu (+1 veya -1 alır)
+        function changePage(step) {
+            currentPage += step;
+            fetchReviewers(false); // Sayfayı değiştirdiğimizde resetleme yapma
+        }
+
+        // isFilter: Eğer 'Filter' butonuna basıldıysa sayfayı 1'e resetlemek için true gönderilir.
+        function fetchReviewers(isFilter = false) {
+            
+            if (isFilter) {
+                currentPage = 1;
+            }
+
+            // 1. Filtre değerlerini al
             const id = document.getElementById('id_search').value;
             const gender = document.getElementById('gender_select').value;
             const education = document.getElementById('education_select').value;
             const sortBy = document.querySelector('input[name="sort_by"]:checked').value;
             
-            // 2. Create Query String (Based on Reviewer parameters)
-            const url = `/api/reviewers?id=${id}&gender=${gender}&education=${education}&sort=${sortBy}`;
+            // 2. URL oluştur (Sayfa ve Boyut parametreleri eklendi)
+            const url = `http://127.0.0.1:5000/api/reviewers?id=${id}&gender=${gender}&education=${education}&sort=${sortBy}&page=${currentPage}&size=${pageSize}`;
             
-            // 3. Fetch data from API
+            // 3. API'den veriyi çek
             fetch(url)
                 .then(response => {
                     if (!response.ok) {
-                        // throw new Error('Network response was not ok');
-                        return []; // Return empty list to avoid error if API is missing
+                        throw new Error('Network response was not ok');
                     }
                     return response.json();
                 })
-                .then(data => {
-                    renderTable(data);
+                .then(responseObj => {
+                    // Backend şu yapıda dönüyor: { page: 1, size: 10, total: 50, data: [...] }
+                    const reviewers = responseObj.data; 
+                    const totalRecords = responseObj.total;
+
+                    renderTable(reviewers);
+                    updatePaginationControls(totalRecords); // Sayfalama butonlarını güncelle
                 })
                 .catch(error => {
                     console.error('Data fetch error:', error);
@@ -101,7 +133,7 @@
 
         function renderTable(reviewers) {
             const tbody = document.getElementById('reviewer_table').querySelector('tbody');
-            tbody.innerHTML = ''; // Clear table
+            tbody.innerHTML = ''; 
 
             if (!reviewers || reviewers.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="6">No records found matching the filters.</td></tr>';
@@ -110,17 +142,42 @@
 
             reviewers.forEach(rev => {
                 const row = tbody.insertRow();
-                // Columns for Reviewer table
+                
+                // Veritabanı sütun isimlerinin backend'den tam olarak böyle geldiğine emin ol
                 row.insertCell().textContent = rev.reviewer_id;
-                row.insertCell().textContent = rev.country_id;
-                row.insertCell().textContent = rev.reviewer_birthdate;
+                row.insertCell().textContent = rev.country_id || "-"; // Eğer veri yoksa çizgi koy
+                row.insertCell().textContent = rev.reviewer_birthdate || rev.birth_date; // İsim farklılığı ihtimaline karşı
                 row.insertCell().textContent = rev.gender;
                 row.insertCell().textContent = rev.education_level;
                 
-                // Action button
                 const actionCell = row.insertCell();
                 actionCell.innerHTML = `<a href="/reviewers/edit/${rev.reviewer_id}">Edit</a>`;
             });
+        }
+
+        // Butonları Yöneten Fonksiyon
+        function updatePaginationControls(totalRecords) {
+            const totalPages = Math.ceil(totalRecords / pageSize);
+            const btnPrev = document.getElementById('btnPrev');
+            const btnNext = document.getElementById('btnNext');
+            const pageInfo = document.getElementById('pageInfo');
+
+            // Yazıyı Güncelle
+            pageInfo.textContent = `Page ${currentPage} of ${totalPages}`;
+
+            // Önceki butonu kontrolü (1. sayfadaysak pasif)
+            if (currentPage <= 1) {
+                btnPrev.disabled = true;
+            } else {
+                btnPrev.disabled = false;
+            }
+
+            // Sonraki butonu kontrolü (Son sayfadaysak pasif)
+            if (currentPage >= totalPages) {
+                btnNext.disabled = true;
+            } else {
+                btnNext.disabled = false;
+            }
         }
     </script>
 
