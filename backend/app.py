@@ -10,6 +10,7 @@ from routes.director_routes import director_bp
 from routes.reviewer_routes import reviewer_bp
 from routes.country_routes import country_bp
 
+
 app = Flask(__name__)
 CORS(app)
 # Uygulama başlangıcında havuzu al
@@ -25,6 +26,13 @@ app.register_blueprint(film_bp, url_prefix='/api')
 app.register_blueprint(actor_bp, url_prefix='/api')
 app.register_blueprint(country_bp, url_prefix='/api')
 app.register_blueprint(director_bp, url_prefix='/api')
+
+from flask import render_template
+
+@app.route('/countries')
+def countries_page():
+    return render_template('country_list.html')
+
 
 if __name__ == '__main__':
     if global_db_pool:
