@@ -10,7 +10,7 @@ CREATE TABLE Country (
     population BIGINT,
     continent VARCHAR(50),
     development_level VARCHAR(50),
-    country_name VARCHAR(100) NOT NULL UNIQUE,
+    country_code VARCHAR(100) NOT NULL UNIQUE,
     location_link VARCHAR(500)
 );
 
@@ -49,7 +49,7 @@ CREATE TABLE Actor
     -- Non Key
     actor_name VARCHAR(255) NOT NULL,
     actor_facebook_like INT,
-    actor_birthdate DATE NOT NULL,
+    actor_birthdate DATE,
 
     -- References
     FOREIGN KEY (country_id) REFERENCES Country(country_id)
@@ -57,7 +57,7 @@ CREATE TABLE Actor
 
 
 
----------------------------------------------------------------
+-- --------------------------------------------------------------
 -- 4. Demirel Muhammed , SORUMLULUK ALANI: Reviewer Tablosu
 -- --------------------------------------------------------------
 CREATE TABLE Reviewer
@@ -76,23 +76,6 @@ CREATE TABLE Reviewer
     -- References
     FOREIGN KEY (country_id) REFERENCES Country(country_id)
 );
-
--- ----------------------------------------------------
--- Film-Reviewer Tablosu (Ara Tablo)
--- ----------------------------------------------------
-CREATE TABLE film_reviewer(
-    reviewer_id INT,
-    film_id INT,
-
-    --  tekrar eden film eleştirmen ikililerini engeller
-    PRIMARY KEY (reviewer_id, film_id),
-
-    -- References
-    FOREIGN KEY (reviewer_id) REFERENCES Reviewer(reviewer_id),
-    -- Film tablosunun önceden oluşturulmuş olması gerekir.
-    FOREIGN KEY (film_id) REFERENCES Film(film_id)
-);
-
 
 -- ----------------------------------------------------
 -- 5. Ahmed Said Gülşen, SORUMLULUK ALANI: Film Tablosu
@@ -131,6 +114,26 @@ CREATE TABLE Film (
 );
 
 
+
+-- ----------------------------------------------------
+-- Film-Reviewer Tablosu (Ara Tablo)
+-- ----------------------------------------------------
+CREATE TABLE film_reviewer(
+    reviewer_id INT,
+    film_id INT,
+
+    --  tekrar eden film eleştirmen ikililerini engeller
+    PRIMARY KEY (reviewer_id, film_id),
+
+    -- References
+    FOREIGN KEY (reviewer_id) REFERENCES Reviewer(reviewer_id),
+    -- Film tablosunun önceden oluşturulmuş olması gerekir.
+    FOREIGN KEY (film_id) REFERENCES Film(film_id)
+);
+
+
+
+
 -- ----------------------------------------------------
 -- Film-Actor Tablosu
 -- ----------------------------------------------------
@@ -147,7 +150,7 @@ CREATE TABLE film_actor
 );
 
 
------------------------------------------------------
+-- -----------------------------------------------------
 -- Director_Film Tablosu
 -- -----------------------------------------------------
 CREATE TABLE director_film (
