@@ -3,9 +3,9 @@ from flask import Blueprint, jsonify, current_app, request
 country_bp = Blueprint('countries', __name__)
 
 def get_db_connection():
-    db_pool = getattr(current_app, 'db_pool', None)
+    db_pool = current_app.extensions.get('mysqlpool') or getattr(current_app, 'db_pool', None)
     if not db_pool:
-        return None
+        raise ConnectionError("Veritabanı bağlantısı kurulamadı.")
     return db_pool.get_connection()
 
 
@@ -14,10 +14,6 @@ def get_db_connection():
 # ---------------------------------------------------------
 @country_bp.route('/countries', methods=['GET'])
 def get_all_countries():
-    """
-    Country tablosundaki tüm ülkeleri listeler.
-    Filtreleme + Pagination destekli.
-    """
     try:
         conn = get_db_connection()
         if not conn:
@@ -29,14 +25,14 @@ def get_all_countries():
         offset = (page - 1) * size
 
         # Filtre parametreleri
-        continent = request.args.get('continent', None)
-        dev = request.args.get('dev', None)
-        code = request.args.get('code', None)
+        continent = request.args.get('continent')
+        dev = request.args.get('dev')
+        name = request.args.get('name')
 
         base_query = """
             SELECT 
                 country_id,
-                country_code,
+                country_name,
                 population,
                 continent,
                 development_level,
@@ -55,11 +51,10 @@ def get_all_countries():
             base_query += " AND development_level = %s"
             params.append(dev)
 
-        if code:
-            base_query += " AND country_code LIKE %s"
-            params.append(f"%{code}%")
+        if name:
+            base_query += " AND country_name LIKE %s"
+            params.append(f"%{name}%")
 
-        # Limit & offset ekle
         base_query += " LIMIT %s OFFSET %s"
         params.extend([size, offset])
 
@@ -68,7 +63,6 @@ def get_all_countries():
             cursor.execute(base_query, params)
             countries = cursor.fetchall()
 
-            # toplam kayıt
             cursor.execute("SELECT COUNT(*) AS total FROM Country;")
             total = cursor.fetchone()['total']
 
@@ -86,7 +80,7 @@ def get_all_countries():
 
 
 # ---------------------------------------------------------
-# 2. GET — Tek Ülke Bilgisi + İlişkili Filmler (/countries/<id>)
+# 2. GET — Tek Ülke Bilgisi + Filmleri (/countries/<id>)
 # ---------------------------------------------------------
 @country_bp.route('/countries/<int:country_id>', methods=['GET'])
 def get_country_by_id(country_id):
@@ -100,8 +94,8 @@ def get_country_by_id(country_id):
 
             country_query = """
                 SELECT 
-                    country_id, 
-                    country_code,
+                    country_id,
+                    country_name,
                     population,
                     continent,
                     development_level,
