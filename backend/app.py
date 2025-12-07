@@ -25,6 +25,7 @@ app.register_blueprint(film_bp, url_prefix='/api')
 app.register_blueprint(actor_bp, url_prefix='/api')
 app.register_blueprint(country_bp, url_prefix='/api')
 app.register_blueprint(director_bp, url_prefix='/api')
+app.register_blueprint(reviewer_bp, url_prefix='/api')
 
 if __name__ == '__main__':
     if global_db_pool:

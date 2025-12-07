@@ -25,7 +25,7 @@ def get_all_reviewers():
         with get_db_connection() as conn:
             cursor = conn.cursor(dictionary=True)
 
-            query = "SELECT reviewer_id, gender, birthdate, education_level FROM Reviewer LIMIT %s OFFSET %s;"
+            query = "SELECT reviewer_id, gender, reviewer_birthdate, education_level FROM Reviewer LIMIT %s OFFSET %s;"
             cursor.execute(query, (size,offset))
             reviewers =cursor.fetchall()
 
@@ -39,7 +39,7 @@ def get_all_reviewers():
                 "data": reviewers
             })
         
-    except Exception as e:
+    except ConnectionError as e:
         return jsonify({"error": str(e)}), 503 # service unavaliable
         
     except Exception as e:
@@ -58,18 +58,18 @@ def get_reviewer_by_id(reviewer_id):
             cursor = conn.cursor(dictionary=True)
 
             query = """
-                    SELECT reviewer_id, gender, birthdate, education_level FROM Reviewer  
+                    SELECT reviewer_id, gender, reviewer_birthdate, education_level FROM Reviewer  
                     WHERE reviewer_id = %s; 
                 """
             cursor.execute(query, (reviewer_id,))
             reviewer = cursor.fetchone()
 
             if not reviewer:
-                return jsonify({"error": "Eleştirmen bulunamadı" }), 404
+                return jsonify({"error": "Reviewer could not be found" }), 404
             
             return jsonify(reviewer)
         
-    except Exception as e:        
+    except ConnectionError as e:        
             return jsonify({"error": str(e)}), 503 #service unavaliable
         
     except Exception as e:
