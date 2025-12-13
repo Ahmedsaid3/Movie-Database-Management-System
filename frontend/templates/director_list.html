@@ -1,239 +1,284 @@
+
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Director List</title>
+    <title>Yönetmen Yönetim Paneli</title>
     
     <style>
-        body { 
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-            margin: 0; 
-            padding: 20px; 
-            background-color: #f8f9fa; 
-            color: #333;
-        }
+        /* --- STİLLER --- */
+        body { font-family: 'Segoe UI', sans-serif; padding: 20px; background-color: #f4f6f9; color: #333; }
+        h1 { color: #2c3e50; border-bottom: 3px solid #3498db; display: inline-block; padding-bottom: 5px; }
 
-        h1 {
-            color: #2c3e50;
-            border-bottom: 2px solid #3498db;
-            padding-bottom: 10px;
+        .search-container {
+            background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex; gap: 15px; margin-bottom: 20px; align-items: center;
         }
+        input, select { padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
+        input { flex-grow: 1; }
 
-        /* Filter Panel */
-        .filter-panel {
-            background: #ffffff;
-            padding: 20px;
-            margin-bottom: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #eee; vertical-align: middle; }
+        th { background-color: #34495e; color: white; font-weight: 600; }
+        tr:hover { background-color: #f1f5f9; }
 
-        .filter-panel input {
-            padding: 10px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            width: 300px;
-            font-size: 14px;
-        }
+        /* ROZETLER */
+        .badge { padding: 5px 12px; border-radius: 15px; font-size: 0.85em; font-weight: bold; display: inline-block; min-width: 50px; text-align: center;}
+        .yes { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .no { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
 
-        .btn {
-            padding: 10px 20px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-weight: bold;
-            color: white;
-            transition: opacity 0.3s;
-        }
+        /* BUTONLAR */
+        .btn { padding: 6px 12px; cursor: pointer; border: none; border-radius: 4px; font-size: 13px; color: white; margin-right: 5px;}
+        .btn-edit { background-color: #f39c12; }
+        .btn-delete { background-color: #e74c3c; }
+        .btn-save { background-color: #27ae60; padding: 10px 20px; font-size: 15px;}
+        .btn-cancel { background-color: #95a5a6; padding: 10px 20px; font-size: 15px;}
 
-        .btn-refresh { background-color: #28a745; }
-        .btn-refresh:hover { opacity: 0.9; }
+        /* MODAL */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); }
+        .modal-content { 
+            background-color: white; margin: 10% auto; padding: 25px; border-radius: 8px; width: 400px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-group input, .form-group select { width: 100%; box-sizing: border-box; }
 
-        /* Table Structure */
-        .table-container {
-            overflow-x: auto;
-            background: white;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        th, td {
-            padding: 15px;
-            text-align: left;
-            border-bottom: 1px solid #eee;
-        }
-
-        th {
-            background-color: #343a40;
-            color: #ffffff;
-            font-weight: 600;
-            text-transform: uppercase;
-            font-size: 0.85rem;
-        }
-
-        tr:hover {
-            background-color: #f1f1f1;
-        }
-
-        /* Movie Names Cell */
-        .movies-cell {
-            color: #555;
-            font-style: italic;
-            max-width: 350px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        
-        /* Show full movies on hover */
-        .movies-cell:hover {
-            white-space: normal;
-            position: relative;
-            background-color: #fff;
-            z-index: 10;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-
-        /* Status Badge Colors */
-        .status-badge {
-            padding: 5px 10px;
-            border-radius: 15px;
-            font-size: 0.8rem;
-            font-weight: bold;
-        }
-        .status-yes { background-color: #e8f5e9; color: #2e7d32; }
-        .status-no { background-color: #ffebee; color: #c62828; }
+        .pagination { margin-top: 20px; text-align: center; }
+        .page-btn { padding: 8px 20px; cursor: pointer; background-color: #3498db; color: white; border: none; border-radius: 4px; }
+        .page-btn:disabled { background-color: #ccc; cursor: not-allowed; }
     </style>
 </head>
 <body>
 
-    <h1>🎬 Director Archive</h1>
+    <h1>🎬 Yönetmen Yönetim Paneli</h1>
 
-    <div class="filter-panel">
-        <label for="name_search">🔍 Search Director:</label>
-        <input type="text" id="name_search" placeholder="Type a name (e.g. Nolan, Tarantino)..." onkeyup="filterLocalData()">
-        
-        <button class="btn btn-refresh" onclick="fetchDirectors()">Refresh List</button>
+    <div class="search-container">
+        <label>🔍 Ara:</label>
+        <input type="text" id="searchInput" placeholder="Yönetmen adı giriniz..." oninput="debounceSearch()">
+        <select id="limitSelect" onchange="resetAndFetch()">
+            <option value="10">10 Satır</option>
+            <option value="20">20 Satır</option>
+            <option value="50">50 Satır</option>
+        </select>
     </div>
 
-    <div class="table-container">
-        <table id="director_table">
-            <thead>
-                <tr>
-                    <th style="width: 50px;">ID</th>
-                    <th>Director Name</th>
-                    <th>Country</th>
-                    <th>Filmography</th>
-                    <th>Birth Date</th>
-                    <th>DCA Member?</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr><td colspan="6" style="text-align:center;">Loading data...</td></tr>
-            </tbody>
-        </table>
+    <table id="directorTable">
+        <thead>
+            <tr>
+                <th width="50">ID</th>
+                <th width="200">Yönetmen</th>
+                <th width="100">Ülke</th>
+                <th>Filmleri</th>
+                <th width="120">Doğum Tarihi</th>
+                <th width="100" style="text-align:center;">DCA Üyesi</th>
+                <th width="140" style="text-align: center;">İşlemler</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <div class="pagination">
+        <button id="prevBtn" class="page-btn" onclick="changePage(-1)" disabled>Önceki</button>
+        <span id="pageIndicator" style="margin: 0 15px; font-weight: bold;">Sayfa 1</span>
+        <button id="nextBtn" class="page-btn" onclick="changePage(1)">Sonraki</button>
+    </div>
+
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <h2 style="margin-top:0;">Yönetmeni Düzenle</h2>
+            <hr style="border:0; border-top:1px solid #eee; margin-bottom:20px;">
+            
+            <form id="editForm">
+                <input type="hidden" id="edit_id"> 
+
+                <div class="form-group">
+                    <label>Ad Soyad:</label>
+                    <input type="text" id="edit_name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Ülke:</label>
+                    <select id="edit_country"></select>
+                </div>
+
+                <div class="form-group">
+                    <label>Doğum Tarihi:</label>
+                    <input type="date" id="edit_birthdate">
+                </div>
+
+                <div class="form-group">
+                    <label>DCA Üyeliği:</label>
+                    <select id="edit_member">
+                        <option value="Yes">Evet (Üye)</option>
+                        <option value="No">Hayır</option>
+                    </select>
+                </div>
+
+                <div style="text-align: right; margin-top: 20px;">
+                    <button type="button" class="btn btn-cancel" onclick="closeModal()">İptal</button>
+                    <button type="button" class="btn btn-save" onclick="saveDirector()">Kaydet</button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <script>
-        let allDirectors = [];
+        const API_URL = "http://127.0.0.1:5000/api";
+        let currentPage = 1;
+        let searchTimeout = null;
 
         document.addEventListener('DOMContentLoaded', () => {
             fetchDirectors();
+            fetchCountries();
         });
 
-        // Fetch data from Backend
+        // 1. VERİ LİSTELEME
         function fetchDirectors() {
-            // Note the /api prefix since it's defined in app.py
-            fetch('/api/directors')
-                .then(response => {
-                    if (!response.ok) throw new Error('API Error: ' + response.status);
-                    return response.json();
-                })
+            const name = document.getElementById('searchInput').value;
+            const size = document.getElementById('limitSelect').value;
+            
+            fetch(`${API_URL}/directors?page=${currentPage}&size=${size}&name=${name}`)
+                .then(res => res.json())
                 .then(data => {
-                    allDirectors = data;
-                    renderTable(allDirectors);
+                    if(data.error) { alert(data.error); return; }
+                    renderTable(data.data);
+                    updatePagination(data.total, size);
                 })
-                .catch(error => {
-                    console.error('Error:', error);
-                    document.querySelector('#director_table tbody').innerHTML = 
-                        '<tr><td colspan="6" style="color:red; text-align:center;">' + 
-                        'Connection Failed (Check Backend) <br> Error: ' + error.message + 
-                        '</td></tr>';
-                });
+                .catch(err => console.error(err));
         }
 
-        // Render Table
-        function renderTable(data) {
-            const tbody = document.querySelector('#director_table tbody');
+        function renderTable(directors) {
+            const tbody = document.querySelector('#directorTable tbody');
             tbody.innerHTML = '';
 
-            if (data.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No results found.</td></tr>';
+            if (!directors || directors.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Kayıt yok.</td></tr>';
                 return;
             }
 
-            data.forEach(dir => {
-                const row = document.createElement('tr');
+            directors.forEach(d => {
+                const tr = document.createElement('tr');
+                let bDate = d.director_birthdate && d.director_birthdate !== 'None' 
+                    ? d.director_birthdate.split(' ')[0] : '-';
 
-                // Date Formatting (Using English Locale)
-                let birthDate = '-';
-                if (dir.director_birthdate) {
-                    const d = new Date(dir.director_birthdate);
-                    if (!isNaN(d.getTime())) {
-                        birthDate = d.toLocaleDateString('en-US', {
-                            year: 'numeric', month: 'long', day: 'numeric'
-                        });
-                    } else {
-                        birthDate = dir.director_birthdate;
-                    }
-                }
+                // Rozet Rengi Ayarı
+                let badgeClass = (d.member_of_dca === 'Yes') ? 'yes' : 'no';
+                let badgeText = (d.member_of_dca === 'Yes') ? 'EVET' : 'HAYIR';
 
-                // Membership Badge
-                const dcaStatus = dir.member_of_dca 
-                    ? '<span class="status-badge status-yes">Yes</span>' 
-                    : '<span class="status-badge status-no">No</span>';
-
-                // Movie List Check
-                const movies = dir.movies ? dir.movies : '<span style="color:#aaa; font-style:italic;">No records</span>';
-                
-                // Country Check
-                const country = dir.country_name ? dir.country_name : 'Unknown';
-
-                row.innerHTML = `
-                    <td>${dir.director_id}</td>
-                    <td><strong>${dir.director_name}</strong></td>
-                    <td>${country}</td>
-                    <td class="movies-cell" title="${movies}">${movies}</td>
-                    <td>${birthDate}</td>
-                    <td>${dcaStatus}</td>
+                tr.innerHTML = `
+                    <td>${d.director_id}</td>
+                    <td><b>${d.director_name}</b></td>
+                    <td>${d.country_name || '-'}</td>
+                    <td style="font-size:0.9em; color:#666;">${d.movies || '-'}</td>
+                    <td>${bDate}</td>
+                    <td style="text-align:center;"><span class="badge ${badgeClass}">${badgeText}</span></td>
+                    <td style="text-align:center;">
+                        <button class="btn btn-edit" onclick="openEditModal(${d.director_id})">Edit</button>
+                        <button class="btn btn-delete" onclick="deleteDirector(${d.director_id})">Sil</button>
+                    </td>
                 `;
-
-                tbody.appendChild(row);
+                tbody.appendChild(tr);
             });
         }
 
-        // Search Function
-        function filterLocalData() {
-            const input = document.getElementById('name_search').value.toLowerCase();
-            
-            const filtered = allDirectors.filter(dir => {
-                const name = dir.director_name ? dir.director_name.toLowerCase() : '';
-                const movies = dir.movies ? dir.movies.toLowerCase() : '';
-                
-                return name.includes(input) || movies.includes(input);
-            });
+        // 2. MODAL AÇMA (UNDEFINED HATASI ÇÖZÜMÜ BURADA)
+        function openEditModal(id) {
+            fetch(`${API_URL}/directors/${id}`)
+                .then(res => res.json())
+                .then(d => {
+                    if(d.error) { alert(d.error); return; }
 
-            renderTable(filtered);
+                    // Backend 'director_name' gönderiyor, burası doğru
+                    document.getElementById('edit_id').value = d.director_id;
+                    document.getElementById('edit_name').value = d.director_name; 
+                    
+                    // Ülke ID'si (DB'den gelen country_id)
+                    document.getElementById('edit_country').value = d.country_id;
+
+                    // Üyelik (Backend'den 'Yes' veya 'No' gelir)
+                    document.getElementById('edit_member').value = d.member_of_dca || 'No';
+
+                    // Tarih
+                    if(d.director_birthdate && d.director_birthdate !== 'None') {
+                        document.getElementById('edit_birthdate').value = d.director_birthdate.split(' ')[0];
+                    } else {
+                        document.getElementById('edit_birthdate').value = '';
+                    }
+
+                    document.getElementById('editModal').style.display = "block";
+                })
+                .catch(err => alert("Veri çekme hatası: " + err));
         }
+
+        // 3. KAYDETME
+        function saveDirector() {
+            const id = document.getElementById('edit_id').value;
+            const data = {
+                director_name: document.getElementById('edit_name').value,
+                country_id: document.getElementById('edit_country').value,
+                director_birthdate: document.getElementById('edit_birthdate').value,
+                member_of_dca: document.getElementById('edit_member').value
+            };
+
+            fetch(`${API_URL}/directors/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(res => res.json())
+            .then(result => {
+                if(result.error) alert("Hata: " + result.error);
+                else {
+                    alert("Başarıyla güncellendi!");
+                    closeModal();
+                    fetchDirectors();
+                }
+            });
+        }
+
+        // 4. SİLME
+        function deleteDirector(id) {
+            if(!confirm("Bu yönetmeni silmek istediğinize emin misiniz?")) return;
+            fetch(`${API_URL}/directors/${id}`, { method: 'DELETE' })
+                .then(res => res.json())
+                .then(data => {
+                    if(data.error) alert("Hata: " + data.error);
+                    else {
+                        alert("Yönetmen silindi.");
+                        fetchDirectors();
+                    }
+                });
+        }
+
+        // Diğer Fonksiyonlar
+        function fetchCountries() {
+            fetch(`${API_URL}/countries`).then(res => res.json()).then(data => {
+                const select = document.getElementById('edit_country');
+                select.innerHTML = '';
+                data.forEach(c => {
+                    const opt = document.createElement('option');
+                    opt.value = c.country_id;
+                    opt.textContent = c.country_code;
+                    select.appendChild(opt);
+                });
+            });
+        }
+
+        function closeModal() { document.getElementById('editModal').style.display = "none"; }
+        function debounceSearch() { clearTimeout(searchTimeout); searchTimeout = setTimeout(() => { currentPage=1; fetchDirectors(); }, 500); }
+        function resetAndFetch() { currentPage = 1; fetchDirectors(); }
+        function changePage(step) { currentPage += step; if(currentPage < 1) currentPage=1; fetchDirectors(); }
+        function updatePagination(total, size) {
+            const totalPages = Math.ceil(total / size) || 1;
+            document.getElementById('pageIndicator').textContent = `Sayfa ${currentPage} / ${totalPages}`;
+            document.getElementById('prevBtn').disabled = (currentPage === 1);
+            document.getElementById('nextBtn').disabled = (currentPage >= totalPages);
+        }
+        window.onclick = function(event) { if (event.target == document.getElementById('editModal')) closeModal(); }
     </script>
 </body>
 </html>
