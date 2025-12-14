@@ -1,113 +1,126 @@
 from flask import Blueprint, jsonify, current_app, request
+import datetime
 
-# Blueprint definition for actor routes
 actor_bp = Blueprint('actors', __name__)
 
 def get_db_connection():
-    """
-    Retrieves a database connection from the global application pool.
-    """
-    # Retrieve the pool attached to the app instance in app.py
+    """Retrieves a database connection from the application pool."""
     db_pool = getattr(current_app, 'db_pool', None)
-
     if not db_pool:
-        return None
-    
+        raise ConnectionError("Database connection pool is not initialized.")
     return db_pool.get_connection()
 
 @actor_bp.route('/actors', methods=['GET'])
 def get_all_actors():
     """
-    Retrieves all actors with pagination and optional name filtering.
-    Returns: JSON object containing pagination metadata and data list.
+    Retrieves a paginated list of actors with support for filtering, sorting, and age calculation.
+    Query Params:
+        - page (int): Page number (default: 1)
+        - size (int): Items per page (default: 10)
+        - sort (str): Column to sort by (default: actor_id)
+        - order (str): ASC or DESC
+        - name (str): Search term for actor name
+        - min_age, max_age (int): Age range filters
     """
     try:
         conn = get_db_connection()
         if not conn:
-            return jsonify({
-                "message": "Database connection failed.",
-                "data": []
-            }), 503
+            return jsonify({"message": "Database connection unavailable.", "data": []}), 503
 
-        # Pagination parameters (Default: Page 1, Size 10)
+        # Extract query parameters
         page = int(request.args.get('page', 1)) 
         size = int(request.args.get('size', 10)) 
+        sort_by = request.args.get('sort', 'actor_id') 
+        order = request.args.get('order', 'ASC')       
+        
+        name_filter = request.args.get('name', '')     
+        min_age = request.args.get('min_age')
+        max_age = request.args.get('max_age')
+        
         offset = (page - 1) * size
 
-        # Optional filter: Search by actor name
-        name_filter = request.args.get('name', None)
+        # Validate sort parameters to prevent SQL injection
+        allowed_sorts = ['actor_id', 'actor_name', 'actor_facebook_like', 'actor_birthdate']
+        if sort_by not in allowed_sorts:
+            sort_by = 'actor_id'
+        if order.upper() not in ['ASC', 'DESC']:
+            order = 'ASC'
 
         with conn:
             cursor = conn.cursor(dictionary=True)
 
-            # Base Query: Join Actor with Country to get readable country data
-            base_query = """
+            # Base query including dynamic age calculation
+            base_query = f"""
                 SELECT 
                     a.actor_id,
                     a.actor_name,
                     a.actor_birthdate,
                     a.actor_facebook_like,
                     c.country_code,
-                    c.continent
+                    c.continent,
+                    TIMESTAMPDIFF(YEAR, a.actor_birthdate, CURDATE()) as age
                 FROM Actor a
                 LEFT JOIN Country c ON a.country_id = c.country_id
             """
 
-            # Apply filtering if a name is provided
+            where_clauses = []
+            params = []
+            
+            # Apply filters
             if name_filter:
-                query = base_query + " WHERE a.actor_name LIKE %s ORDER BY a.actor_name LIMIT %s OFFSET %s;"
-                params = (f"%{name_filter}%", size, offset)
+                where_clauses.append("a.actor_name LIKE %s")
+                params.append(f"%{name_filter}%")
+            
+            if min_age and min_age.isdigit():
+                where_clauses.append("TIMESTAMPDIFF(YEAR, a.actor_birthdate, CURDATE()) >= %s")
+                params.append(int(min_age))
                 
-                # Count total records matching the filter for pagination
-                count_query = "SELECT COUNT(*) AS total FROM Actor a WHERE a.actor_name LIKE %s;"
-                count_params = (f"%{name_filter}%",)
-            else:
-                query = base_query + " ORDER BY a.actor_name LIMIT %s OFFSET %s;"
-                params = (size, offset)
-                
-                # Count total records in the table
-                count_query = "SELECT COUNT(*) AS total FROM Actor;"
-                count_params = ()
+            if max_age and max_age.isdigit():
+                where_clauses.append("TIMESTAMPDIFF(YEAR, a.actor_birthdate, CURDATE()) <= %s")
+                params.append(int(max_age))
 
-            # Execute main data query
-            cursor.execute(query, params)
+            if where_clauses:
+                base_query += " WHERE " + " AND ".join(where_clauses)
+            
+            # Get total count for pagination metadata
+            count_query = "SELECT COUNT(*) FROM Actor a"
+            if where_clauses:
+                 count_query += " WHERE " + " AND ".join(where_clauses)
+                 
+            cursor.execute(count_query, params)
+            total_actors = cursor.fetchone()['COUNT(*)']
+
+            # Execute final query with pagination
+            final_query = f"{base_query} ORDER BY {sort_by} {order} LIMIT %s OFFSET %s"
+            params.extend([size, offset])
+            
+            cursor.execute(final_query, params)
             actors = cursor.fetchall()
 
-            # Execute count query
-            cursor.execute(count_query, count_params)
-            total_result = cursor.fetchone()
-            total = total_result['total'] if total_result else 0
-
-            # Standardized API Response
             return jsonify({
+                "total": total_actors,
                 "page": page,
                 "size": size,
-                "total": total,
                 "data": actors
             })
 
     except Exception as e:
-        # Log the actual error to the console for debugging
-        print(f"SQL Error: {e}")
-        return jsonify({
-            "error": "Database query failed.",
-            "details": str(e)
-        }), 500
+        # Log the error internally in a real scenario
+        print(f"[ERROR] get_all_actors: {e}")
+        return jsonify({"error": "Internal Server Error"}), 500
 
 @actor_bp.route('/actors/<int:actor_id>', methods=['GET'])
-def get_actor_by_id(actor_id):
-    """
-    Retrieves a single actor by ID, including country details and related films.
-    """
+def get_actor_details(actor_id):
+    """Retrieves details and filmography for a specific actor."""
     try:
         conn = get_db_connection()
         if not conn:
-            return jsonify({"message": "Database connection failed."}), 503
+            return jsonify({"message": "Database connection unavailable."}), 503
 
         with conn:
             cursor = conn.cursor(dictionary=True)
 
-            # Query actor details
+            # Fetch actor metadata
             query = """
                 SELECT 
                     a.actor_id,
@@ -127,20 +140,56 @@ def get_actor_by_id(actor_id):
             if not actor:
                 return jsonify({"message": "Actor not found."}), 404
 
-            # Fetch related films for this actor
+            # Fetch related films
             film_query = """
                 SELECT f.film_id, f.title, f.year, f.imdb_rating
                 FROM Film f
                 JOIN film_actor fa ON f.film_id = fa.film_id
-                WHERE fa.actor_id = %s;
+                WHERE fa.actor_id = %s
+                ORDER BY f.year DESC;
             """
             cursor.execute(film_query, (actor_id,))
             films = cursor.fetchall()
             
-            # Attach films to the actor object
             actor["films"] = films
-
             return jsonify(actor)
 
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        print(f"[ERROR] get_actor_details: {e}")
+        return jsonify({"error": "Internal Server Error"}), 500
+
+@actor_bp.route('/actors/<int:actor_id>', methods=['PUT'])
+def update_actor(actor_id):
+    """Updates basic information for an actor."""
+    data = request.get_json()
+    
+    actor_name = data.get('actor_name')
+    facebook_like = data.get('actor_facebook_like')
+    birthdate = data.get('actor_birthdate')
+    
+    if not all([actor_name, facebook_like]):
+        return jsonify({"error": "Name and Facebook Likes are required."}), 400
+
+    try:
+        # Data sanitization
+        facebook_like = int(facebook_like)
+        if not birthdate or birthdate == 'null' or birthdate == '':
+            birthdate = None
+
+        with get_db_connection() as conn:
+            cursor = conn.cursor()
+            update_query = """
+                UPDATE Actor 
+                SET actor_name = %s, 
+                    actor_facebook_like = %s, 
+                    actor_birthdate = %s
+                WHERE actor_id = %s
+            """
+            cursor.execute(update_query, (actor_name, facebook_like, birthdate, actor_id))
+            conn.commit()
+
+            return jsonify({"message": "Actor updated successfully.", "id": actor_id})
+
+    except Exception as e:
+        print(f"[ERROR] update_actor: {e}")
+        return jsonify({"error": "Update failed.", "details": str(e)}), 500

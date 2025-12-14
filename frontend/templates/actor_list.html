@@ -2,39 +2,114 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Actor List</title>
+    <title>Actor Management System</title>
     <style>
-        body { font-family: Arial, sans-serif; padding: 20px; }
-        .filter-panel { margin-bottom: 20px; padding: 15px; border: 1px solid #ccc; }
-        .actor-list { border-collapse: collapse; width: 100%; }
-        .actor-list th, .actor-list td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        /* Base Styles */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; background-color: #f4f4f9; color: #333; }
         
-        /* Sayfalama butonları için stil */
-        #pagination-controls { margin-top: 20px; text-align: center; }
-        button:disabled { background-color: #cccccc; cursor: not-allowed; }
+        /* Filter Panel Components */
+        .filter-panel { 
+            background-color: #fff; 
+            padding: 20px; 
+            border-radius: 8px; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1); 
+            margin-bottom: 20px; 
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        .filter-group { display: flex; flex-direction: column; gap: 5px; }
+        .filter-group label { font-weight: bold; font-size: 0.9em; color: #555; }
+        
+        input[type="text"], input[type="number"], select {
+            padding: 8px; border: 1px solid #ccc; border-radius: 4px;
+        }
+
+        /* Sorting Controls */
+        .sort-group { display: flex; align-items: center; gap: 15px; border-left: 2px solid #eee; padding-left: 20px;}
+        .radio-label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+        
+        /* Table Styles */
+        .actor-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .actor-table th, .actor-table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #eee; }
+        .actor-table th { background-color: #007bff; color: #fff; font-weight: 600; text-transform: uppercase; font-size: 0.85em; }
+        .actor-table tr:hover { background-color: #f9f9f9; }
+
+        /* Buttons */
+        button { padding: 6px 12px; border: none; border-radius: 4px; cursor: pointer; transition: 0.2s; font-size: 0.9em; }
+        .btn-primary { background-color: #007bff; color: white; }
+        .btn-edit { background-color: #ffc107; color: #333; margin-left: 5px; }
+        .btn-details { background-color: #17a2b8; color: white; }
+        button:disabled { background-color: #ccc; cursor: not-allowed; }
+        
+        /* Modal Styles */
+        .modal { display: none; position: fixed; z-index: 10; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5); }
+        .modal-content { background-color: #fff; margin: 10% auto; padding: 25px; border-radius: 8px; width: 50%; box-shadow: 0 5px 15px rgba(0,0,0,0.3); position: relative; }
+        .close { position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer; color: #aaa; }
+        .close:hover { color: #333; }
+        
+        .film-list { max-height: 200px; overflow-y: auto; padding-left: 20px; }
+        .film-list li { margin-bottom: 5px; }
     </style>
 </head>
 <body>
 
-    <h1>Actor List (READ)</h1>
+    <h2 style="margin-bottom: 20px;">🎬 Actor Management System</h2>
 
     <div class="filter-panel">
-        <h2>Filter</h2>
         
-        <label for="name_search">Actor Name:</label>
-        <input type="text" id="name_search" placeholder="Ex: Brad Pitt">
-        
-        <button onclick="fetchActors()">Search & Fetch</button>
+        <div class="filter-group">
+            <label>Search Name:</label>
+            <input type="text" id="name_search" placeholder="e.g. Brad" oninput="debounceSearch()">
+        </div>
+
+        <div class="filter-group">
+            <label>Age Range:</label>
+            <div style="display: flex; gap: 5px;">
+                <input type="number" id="min_age" placeholder="Min" style="width: 60px;" onchange="reloadTable()">
+                <input type="number" id="max_age" placeholder="Max" style="width: 60px;" onchange="reloadTable()">
+            </div>
+        </div>
+
+        <div class="sort-group">
+            <label style="font-weight:bold;">Sort By:</label>
+            
+            <label class="radio-label">
+                <input type="radio" name="sort_by" value="actor_id" checked onchange="reloadTable()">
+                Name / ID
+            </label>
+
+            <label class="radio-label">
+                <input type="radio" name="sort_by" value="actor_facebook_like" onchange="reloadTable()">
+                Likes
+            </label>
+
+            <label class="radio-label">
+                <input type="radio" name="sort_by" value="actor_birthdate" onchange="reloadTable()">
+                Age
+            </label>
+        </div>
+
+        <div class="filter-group" style="margin-left: auto;">
+            <label>Rows:</label>
+            <select id="size_select" onchange="reloadTable()">
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+            </select>
+        </div>
     </div>
 
-    <table id="actor_table" class="actor-list">
+    <table id="actor_table" class="actor-table">
         <thead>
             <tr>
                 <th>ID</th>
                 <th>Actor Name</th>
+                <th>Age</th>
                 <th>Facebook Likes</th>
-                <th>Country ID</th>
-                <th>Continent</th>
+                <th>Country</th>
                 <th>Actions</th>
             </tr>
         </thead>
@@ -42,88 +117,211 @@
             </tbody>
     </table>
 
-    <div id="pagination-controls">
-        <button id="prevBtn" onclick="changePage(-1)" disabled>Previous</button>
-        <span id="pageIndicator" style="margin: 0 15px; font-weight: bold;">Page 1</span>
+    <div style="margin-top: 20px; text-align: center;">
+        <button id="prevBtn" onclick="changePage(-1)">Previous</button>
+        <span id="pageInfo" style="margin: 0 15px; font-weight: bold;">Page 1</span>
         <button id="nextBtn" onclick="changePage(1)">Next</button>
     </div>
 
+
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeEditModal()">&times;</span>
+            <h3>Edit Actor</h3>
+            <input type="hidden" id="edit_id">
+            
+            <p><strong>Name:</strong> <br><input type="text" id="edit_name" style="width:100%"></p>
+            <p><strong>Likes:</strong> <br><input type="number" id="edit_likes" style="width:100%"></p>
+            <p><strong>Birthdate:</strong> <br><input type="date" id="edit_birthdate" style="width:100%"></p>
+            
+            <div style="text-align: right; margin-top: 15px;">
+                <button class="btn-primary" onclick="saveActor()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="detailsModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeDetailsModal()">&times;</span>
+            <h3>Actor Details</h3>
+            <div id="detailsContent" style="margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;"></div>
+            <h4>Filmography</h4>
+            <ul id="filmList" class="film-list"></ul>
+        </div>
+    </div>
+
+
     <script>
-        // --- DEĞİŞKENLER ---
-        let currentPage = 1; 
-        const itemsPerPage = 10; 
+        let currentPage = 1;
+        let debounceTimer;
 
-        document.addEventListener('DOMContentLoaded', () => {
-            fetchActors(); 
-        });
-
-        // --- SAYFA DEĞİŞTİRME FONKSİYONU ---
-        function changePage(step) {
-            currentPage += step;
-            if (currentPage < 1) currentPage = 1;
-
-            // Arayüzü güncelle
-            document.getElementById('pageIndicator').textContent = `Page ${currentPage}`;
-            document.getElementById('prevBtn').disabled = (currentPage === 1);
-
-            // Yeni veriyi çek
+        /**
+         * Resets pagination and reloads data.
+         * Triggered by sort/filter changes.
+         */
+        function reloadTable() {
+            currentPage = 1;
             fetchActors();
         }
 
+        /**
+         * Debounces search input to prevent excessive API calls.
+         */
+        function debounceSearch() {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(reloadTable, 300);
+        }
+
+        function changePage(delta) {
+            currentPage += delta;
+            fetchActors();
+        }
+
+        /**
+         * Main function to fetch actor data from the API.
+         * Handles filtering, sorting, and pagination logic.
+         */
         function fetchActors() {
+            const size = document.getElementById('size_select').value;
             const name = document.getElementById('name_search').value;
+            const minAge = document.getElementById('min_age').value;
+            const maxAge = document.getElementById('max_age').value;
+            const sort_by = document.querySelector('input[name="sort_by"]:checked').value;
+
+            // Determine sort order based on selected field
+            let order = 'ASC';
+            if (sort_by === 'actor_facebook_like') {
+                order = 'DESC'; 
+            } else if (sort_by === 'actor_birthdate') {
+                // Sorting by birthdate DESC puts younger people (later birth years) first.
+                // Adjust this if 'Oldest First' is preferred.
+                order = 'DESC'; 
+            }
+            // Default ID/Name sort is ASC
+
+            // Construct Query String
+            let url = `http://127.0.0.1:5000/api/actors?page=${currentPage}&size=${size}&name=${name}&sort=${sort_by}&order=${order}`;
             
-            // --- URL DÜZELTMESİ ---
-            // TAM ADRES kullanıyoruz.
-            // Ayrıca page ve size parametrelerini de gönderiyoruz.
-            const url = `http://127.0.0.1:5000/api/actors?name=${name}&page=${currentPage}&size=${itemsPerPage}`;
-            
+            if(minAge) url += `&min_age=${minAge}`;
+            if(maxAge) url += `&max_age=${maxAge}`;
+
             fetch(url)
-                .then(response => {
-                    if (!response.ok) throw new Error('Connection error');
-                    return response.json();
-                })
-                .then(responseObj => {
-                    // Backend { page:..., data: [...] } formatında döndüğü için
-                    const actors = responseObj.data ? responseObj.data : [];
-                    renderTable(actors); 
+                .then(res => res.json())
+                .then(data => {
+                    renderTable(data.data);
                     
-                    // Eğer gelen veri sayısı 10'dan azsa "Next" butonunu kapatabiliriz (Opsiyonel)
-                    if (actors.length < itemsPerPage) {
-                        document.getElementById('nextBtn').disabled = true;
-                    } else {
-                        document.getElementById('nextBtn').disabled = false;
-                    }
+                    const totalPages = Math.ceil(data.total / size);
+                    document.getElementById('pageInfo').innerText = `Page ${currentPage} of ${totalPages || 1}`;
+                    document.getElementById('prevBtn').disabled = currentPage <= 1;
+                    document.getElementById('nextBtn').disabled = currentPage >= totalPages;
                 })
-                .catch(error => {
-                    console.error('Error:', error);
-                    document.querySelector('#actor_table tbody').innerHTML = 
-                        '<tr><td colspan="6">Failed to load data. API error.</td></tr>';
-                });
+                .catch(err => console.error("API Error:", err));
         }
 
         function renderTable(actors) {
             const tbody = document.querySelector('#actor_table tbody');
-            tbody.innerHTML = ''; 
-
-            if (!actors || actors.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6">No actors found.</td></tr>';
+            tbody.innerHTML = '';
+            
+            if(!actors || actors.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 20px;">No records found</td></tr>';
                 return;
             }
 
             actors.forEach(actor => {
-                const row = tbody.insertRow();
-                row.insertCell().textContent = actor.actor_id;
-                row.insertCell().textContent = actor.actor_name;
-                row.insertCell().textContent = actor.actor_facebook_like || '-'; 
-                row.insertCell().textContent = actor.country_code || '-'; // country_id yerine kodu göstermek daha şık
-                row.insertCell().textContent = actor.continent || '-';
-                
-                const actionCell = row.insertCell();
-                actionCell.innerHTML = `<button>Details</button>`;
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${actor.actor_id}</td>
+                    <td>${actor.actor_name}</td>
+                    <td>${actor.age !== null ? actor.age : '-'}</td>
+                    <td>${actor.actor_facebook_like}</td>
+                    <td>${actor.country_code || '-'}</td>
+                    <td>
+                        <button class="btn-details" onclick="openDetails(${actor.actor_id})">Details</button>
+                        <button class="btn-edit" onclick="openEdit(${actor.actor_id}, '${actor.actor_name.replace(/'/g, "\\'")}', ${actor.actor_facebook_like}, '${actor.actor_birthdate}')">Edit</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
             });
         }
-    </script>
 
+        // --- Modal Functions ---
+        
+        function openEdit(id, name, likes, bdate) {
+            document.getElementById('edit_id').value = id;
+            document.getElementById('edit_name').value = name;
+            document.getElementById('edit_likes').value = likes;
+            
+            if(bdate && bdate !== 'null' && bdate !== 'None') {
+                document.getElementById('edit_birthdate').value = new Date(bdate).toISOString().split('T')[0];
+            } else {
+                document.getElementById('edit_birthdate').value = '';
+            }
+            document.getElementById('editModal').style.display = 'block';
+        }
+
+        function saveActor() {
+            const id = document.getElementById('edit_id').value;
+            const data = {
+                actor_name: document.getElementById('edit_name').value,
+                actor_facebook_like: document.getElementById('edit_likes').value,
+                actor_birthdate: document.getElementById('edit_birthdate').value
+            };
+
+            fetch(`http://127.0.0.1:5000/api/actors/${id}`, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            })
+            .then(res => res.json())
+            .then(res => {
+                if(res.error) {
+                    alert('Error: ' + res.error);
+                } else {
+                    alert(res.message || 'Updated successfully!');
+                    document.getElementById('editModal').style.display = 'none';
+                    fetchActors();
+                }
+            })
+            .catch(err => alert("Connection Error"));
+        }
+        
+        function openDetails(id) {
+            fetch(`http://127.0.0.1:5000/api/actors/${id}`)
+            .then(res => res.json())
+            .then(data => {
+                const details = `
+                    <p><strong>Name:</strong> ${data.actor_name}</p>
+                    <p><strong>Country:</strong> ${data.country_code || '-'} (${data.continent || '-'})</p>
+                    <p><strong>Birthdate:</strong> ${data.actor_birthdate ? data.actor_birthdate.split('T')[0] : '-'}</p>
+                    <p><strong>Likes:</strong> ${data.actor_facebook_like}</p>
+                `;
+                document.getElementById('detailsContent').innerHTML = details;
+                
+                const list = document.getElementById('filmList');
+                list.innerHTML = '';
+                if(data.films && data.films.length) {
+                    data.films.forEach(f => {
+                        list.innerHTML += `<li><strong>${f.title}</strong> (${f.year}) - ⭐ ${f.imdb_rating}</li>`;
+                    });
+                } else {
+                    list.innerHTML = '<li>No films found.</li>';
+                }
+                document.getElementById('detailsModal').style.display = 'block';
+            });
+        }
+
+        function closeEditModal() { document.getElementById('editModal').style.display = 'none'; }
+        function closeDetailsModal() { document.getElementById('detailsModal').style.display = 'none'; }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.className === 'modal') {
+                event.target.style.display = "none";
+            }
+        }
+
+        // Initial Load
+        window.onload = fetchActors;
+    </script>
 </body>
 </html>
