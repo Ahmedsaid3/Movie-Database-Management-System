@@ -20,6 +20,39 @@
             padding-bottom: 10px;
         }
 
+        /* --- NAVIGATION BAR (ENGLISH) --- */
+        .navbar {
+            background-color: #34495e;
+            overflow: hidden;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .navbar a {
+            float: left;
+            display: block;
+            color: #ecf0f1;
+            text-align: center;
+            padding: 14px 20px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 15px;
+            transition: background-color 0.3s;
+        }
+
+        .navbar a:hover {
+            background-color: #2c3e50;
+            color: #3498db;
+        }
+
+        /* Active Page (Countries) */
+        .navbar a.active {
+            background-color: #2980b9;
+            color: white;
+        }
+
+        /* --- FILTER PANEL --- */
         .filter-panel {
             background: #ffffff;
             padding: 20px;
@@ -104,11 +137,27 @@
             margin: 0 5px;
             font-weight: bold;
             cursor: pointer;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+        }
+        #pagination-controls button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
         }
     </style>
 </head>
 
 <body>
+
+    <div class="navbar">
+        <a href="director_list.html">🎬 Directors</a>
+        <a href="film_list.html">🎥 Movies</a>
+        <a href="actor_list.html">🎭 Actors</a>
+        <a href="country_list.html" class="active">🌍 Countries</a>
+        <a href="reviewer_list.html">📝 Reviewers</a>
+    </div>
 
     <h1>🌍 Country Archive</h1>
 
@@ -184,6 +233,7 @@
             const continent = document.getElementById("continent_select").value;
             const dev = document.getElementById("dev_select").value;
 
+            // Backend URL (127.0.0.1:5000)
             const url =
                 `http://127.0.0.1:5000/api/countries?` +
                 `name=${name}&continent=${continent}&dev=${dev}` +
@@ -220,7 +270,7 @@
                 row.innerHTML = `
                     <td>${c.country_id}</td>
                     <td><strong>${c.country_code}</strong></td>
-                    <td>${c.population.toLocaleString('en-US')}</td>
+                    <td>${c.population ? c.population.toLocaleString('en-US') : '-'}</td>
                     <td>${c.continent}</td>
                     <td>${devBadge}</td>
                     <td>${c.location_link ? `<a href="${c.location_link}" target="_blank">Map</a>` : "-"}</td>
