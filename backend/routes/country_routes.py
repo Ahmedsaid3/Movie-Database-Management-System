@@ -32,7 +32,7 @@ def get_all_countries():
         base_query = """
             SELECT 
                 country_id,
-                country_name,
+                country_code,
                 population,
                 continent,
                 development_level,
@@ -95,7 +95,7 @@ def get_country_by_id(country_id):
             country_query = """
                 SELECT 
                     country_id,
-                    country_name,
+                    country_code,
                     population,
                     continent,
                     development_level,
