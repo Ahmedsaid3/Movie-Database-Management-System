@@ -56,7 +56,14 @@
 </head>
 <body>
 
-    <h2 style="margin-bottom: 20px;">🎬 Actor Management System</h2>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2>🎬 Actor Management System</h2>
+        <div>
+            <button onclick="openStatsModal()" style="margin-right: 10px; background-color: #6f42c1; color: white; padding: 6px 12px; border:none; border-radius:4px; cursor:pointer;">📊 Top 10 Analysis</button>
+            
+            <button class="btn-success" onclick="openAddModal()">+ Add New Actor</button>
+        </div>
+    </div>
 
     <div class="filter-panel">
         
@@ -147,6 +154,29 @@
             <div id="detailsContent" style="margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;"></div>
             <h4>Filmography</h4>
             <ul id="filmList" class="film-list"></ul>
+        </div>
+    </div>
+
+    <div id="statsModal" class="modal">
+        <div class="modal-content" style="width: 60%;">
+            <span class="close" onclick="closeStatsModal()">&times;</span>
+            <h3 style="border-bottom: 2px solid #6f42c1; padding-bottom: 10px; color: #6f42c1;">🏆 Hall of Fame: Top 10 Actors</h3>
+            <p style="font-size: 0.9em; color: #666;">Criteria: Actors with >1 movies, ranked by Average IMDb Rating.</p>
+            
+            <table class="actor-table">
+                <thead>
+                    <tr style="background-color: #6f42c1; color: white;">
+                        <th>Rank</th>
+                        <th>Actor Name</th>
+                        <th>Country</th>
+                        <th>Movies</th>
+                        <th>Avg Rating</th>
+                        <th>Last Active</th>
+                    </tr>
+                </thead>
+                <tbody id="statsTableBody">
+                    </tbody>
+            </table>
         </div>
     </div>
 
@@ -320,6 +350,41 @@
             }
         }
 
+        // --- STATS (ANALYSIS) FONKSİYONLARI ---
+        function openStatsModal() {
+            fetch('http://127.0.0.1:5000/api/actors/stats')
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById('statsTableBody');
+                tbody.innerHTML = '';
+                
+                if (data.error) {
+                    alert("Error fetching stats: " + data.error);
+                    return;
+                }
+
+                data.forEach((row, index) => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td style="font-weight:bold;">#${index + 1}</td>
+                        <td>${row.actor_name}</td>
+                        <td>${row.country_code}</td>
+                        <td style="text-align:center;">${row.movie_count}</td>
+                        <td style="font-weight:bold; color: #28a745;">⭐ ${row.avg_rating}</td>
+                        <td>${row.last_active_year}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+                
+                document.getElementById('statsModal').style.display = 'block';
+            })
+            .catch(err => console.error(err));
+        }
+
+        function closeStatsModal() {
+            document.getElementById('statsModal').style.display = 'none';
+        }
+        
         // Initial Load
         window.onload = fetchActors;
     </script>

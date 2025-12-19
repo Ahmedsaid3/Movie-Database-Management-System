@@ -193,3 +193,45 @@ def update_actor(actor_id):
     except Exception as e:
         print(f"[ERROR] update_actor: {e}")
         return jsonify({"error": "Update failed.", "details": str(e)}), 500
+    
+    # --- 6. COMPLEX QUERY (ANALYSIS) ---
+@actor_bp.route('/actors/stats', methods=['GET'])
+def get_actor_stats():
+    """
+    Rubric Gereksinimi: Complex SQL Query (Join 4 tables + Group By + Having)
+    Amaç: En az 2 filmde oynamış aktörlerin başarı analizini (Ortalama IMDb) ve ülke bilgisini getirir.
+    """
+    try:
+        conn = get_db_connection()
+        if not conn:
+            return jsonify({"error": "Database connection failed"}), 503
+
+        with conn:
+            cursor = conn.cursor(dictionary=True)
+            
+            # 4 Tabloyu birleştiren karmaşık analiz sorgusu
+            complex_query = """
+                SELECT 
+                    a.actor_name,
+                    c.country_code,
+                    COUNT(f.film_id) as movie_count,
+                    ROUND(AVG(f.imdb_rating), 1) as avg_rating,
+                    MAX(f.year) as last_active_year
+                FROM Actor a
+                JOIN film_actor fa ON a.actor_id = fa.actor_id
+                JOIN Film f ON fa.film_id = f.film_id
+                JOIN Country c ON a.country_id = c.country_id
+                GROUP BY a.actor_id, a.actor_name, c.country_code
+                HAVING movie_count > 1
+                ORDER BY avg_rating DESC
+                LIMIT 10;
+            """
+            
+            cursor.execute(complex_query)
+            stats = cursor.fetchall()
+            
+            return jsonify(stats)
+
+    except Exception as e:
+        print(f"[ERROR] get_actor_stats: {e}")
+        return jsonify({"error": str(e)}), 500
