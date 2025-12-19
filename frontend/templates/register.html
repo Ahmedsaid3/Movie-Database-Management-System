@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register - Movie Database</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f6f9; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .login-card { background: white; padding: 40px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 350px; text-align: center; }
+        h2 { color: #2c3e50; margin-bottom: 20px; }
+        input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background-color: #27ae60; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; font-weight: bold; }
+        button:hover { background-color: #219150; }
+        .error { color: red; margin-top: 10px; display: none; font-size: 0.9em; }
+        .success { color: green; margin-top: 10px; display: none; font-size: 0.9em; }
+        .back-link { display: block; margin-top: 15px; color: #666; text-decoration: none; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <h2>📝 Sign Up</h2>
+        <input type="text" id="username" placeholder="Choose a Username">
+        <input type="password" id="password" placeholder="Choose a Password">
+        <button onclick="handleRegister()">Register</button>
+        
+        <p id="errorMsg" class="error"></p>
+        <p id="successMsg" class="success">Registration successful! Redirecting to login...</p>
+        
+        <a href="/login" class="back-link">Already have an account? Login here.</a>
+    </div>
+
+    <script>
+        function handleRegister() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorMsg = document.getElementById('errorMsg');
+            const successMsg = document.getElementById('successMsg');
+
+            fetch('/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) {
+                    errorMsg.textContent = data.error;
+                    errorMsg.style.display = 'block';
+                    successMsg.style.display = 'none';
+                } else {
+                    errorMsg.style.display = 'none';
+                    successMsg.style.display = 'block';
+                    // 1.5 saniye sonra login sayfasına at
+                    setTimeout(() => {
+                        window.location.href = '/login';
+                    }, 1500);
+                }
+            })
+            .catch(err => {
+                errorMsg.textContent = "Server error. Please try again.";
+                errorMsg.style.display = 'block';
+            });
+        }
+    </script>
+</body>
+</html>
