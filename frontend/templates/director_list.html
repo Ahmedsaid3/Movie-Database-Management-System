@@ -3,82 +3,61 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Director Management Panel</title>
-    
+    <title>Director Management</title>
     <style>
-        /* --- GENERAL STYLES --- */
-        body { font-family: 'Segoe UI', sans-serif; padding: 20px; background-color: #f4f6f9; color: #333; }
-        h1 { color: #2c3e50; border-bottom: 3px solid #3498db; display: inline-block; padding-bottom: 5px; }
+        /* Base Styles */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; background-color: #f4f6f9; color: #333; }
+        
+        /* Navbar */
+        .navbar { background-color: #34495e; overflow: hidden; border-radius: 8px; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .navbar a { float: left; display: block; color: #ecf0f1; text-align: center; padding: 14px 20px; text-decoration: none; font-weight: 600; font-size: 15px; transition: background-color 0.3s; }
+        .navbar a:hover { background-color: #2c3e50; color: #3498db; }
+        .navbar a.active { background-color: #2980b9; color: white; }
 
-        /* --- NAVIGATION BAR --- */
-        .navbar {
-            background-color: #34495e;
-            overflow: hidden;
-            border-radius: 8px;
-            margin-bottom: 25px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        /* Filter Panel */
+        .filter-panel { 
+            background: white; padding: 20px; border-radius: 8px; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 20px; 
+            display: flex; gap: 20px; align-items: flex-end; flex-wrap: wrap;
         }
+        .filter-group { display: flex; flex-direction: column; gap: 5px; }
+        .filter-group label { font-size: 0.85em; font-weight: bold; color: #555; }
+        input, select { padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
+        
+        /* Radio Group for Sorting */
+        .sort-group { display: flex; align-items: center; gap: 15px; border-left: 2px solid #eee; padding-left: 20px; height: 35px;}
+        .radio-label { display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 0.9em; font-weight: 500; }
 
-        .navbar a {
-            float: left;
-            display: block;
-            color: #ecf0f1;
-            text-align: center;
-            padding: 14px 20px;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 15px;
-            transition: background-color 0.3s;
-        }
-
-        .navbar a:hover {
-            background-color: #2c3e50;
-            color: #3498db;
-        }
-
-        /* Active Page (Directors) */
-        .navbar a.active {
-            background-color: #2980b9;
-            color: white;
-        }
-
-        /* --- SEARCH CONTAINER --- */
-        .search-container {
-            background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-            display: flex; gap: 15px; margin-bottom: 20px; align-items: center;
-        }
-        input, select { padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
-        input { flex-grow: 1; }
-
-        /* --- TABLE --- */
+        /* Table */
         table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
         th, td { padding: 15px; text-align: left; border-bottom: 1px solid #eee; vertical-align: middle; }
         th { background-color: #34495e; color: white; font-weight: 600; }
         tr:hover { background-color: #f1f5f9; }
 
-        /* --- BADGES --- */
+        /* Badges */
         .badge { padding: 5px 12px; border-radius: 15px; font-size: 0.85em; font-weight: bold; display: inline-block; min-width: 50px; text-align: center;}
         .yes { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
         .no { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
 
-        /* --- BUTTONS --- */
+        /* Buttons */
         .btn { padding: 6px 12px; cursor: pointer; border: none; border-radius: 4px; font-size: 13px; color: white; margin-right: 5px;}
+        .btn-success { background-color: #27ae60; }
         .btn-edit { background-color: #f39c12; }
         .btn-delete { background-color: #e74c3c; }
-        .btn-save { background-color: #27ae60; padding: 10px 20px; font-size: 15px;}
-        .btn-cancel { background-color: #95a5a6; padding: 10px 20px; font-size: 15px;}
+        .btn-info { background-color: #17a2b8; }
+        .btn-close { background-color: #95a5a6; }
 
-        /* --- MODAL --- */
+        /* Auth */
+        .admin-only { display: none; }
+
+        /* Modal */
         .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); }
-        .modal-content { 
-            background-color: white; margin: 10% auto; padding: 25px; border-radius: 8px; width: 400px; 
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-        }
+        .modal-content { background-color: white; margin: 10% auto; padding: 25px; border-radius: 8px; width: 400px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); position: relative;}
+        .close { position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer; color: #aaa; }
         .form-group { margin-bottom: 15px; }
         .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
         .form-group input, .form-group select { width: 100%; box-sizing: border-box; }
-
-        /* --- PAGINATION --- */
+        
         .pagination { margin-top: 20px; text-align: center; }
         .page-btn { padding: 8px 20px; cursor: pointer; background-color: #3498db; color: white; border: none; border-radius: 4px; }
         .page-btn:disabled { background-color: #ccc; cursor: not-allowed; }
@@ -87,23 +66,76 @@
 <body>
 
     <div class="navbar">
-        <a href="director_list.html" class="active">🎬 Directors</a>
-        <a href="film_list.html">🎥 Movies</a>
-        <a href="actor_list.html">🎭 Actors</a>
-        <a href="country_list.html">🌍 Countries</a>
-        <a href="reviewer_list.html">📝 Reviewers</a>
+        <a href="/">🏠 Dashboard</a>
+        <a href="/films">Movies</a>
+        <a href="/actors">Actors</a>
+        <a href="/directors" class="active">Directors</a> <a href="/countries">Countries</a>
+        <a href="/reviewers">Reviewers</a>
+        <a href="/favorites" class="logged-in-only" style="color: #f1c40f;">★ Favorites</a>
+        
+        <div style="float: right;">
+            <a href="/login" id="loginBtn">Login</a>
+            <a href="#" id="logoutBtn" style="display:none;" onclick="logout()">Logout</a>
+        </div>
     </div>
 
-    <h1>🎬 Director Management Panel</h1>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h1 style="color: #2c3e50; margin: 0;">🎬 Director Management</h1>
+        <button class="btn-success btn admin-only" onclick="openAddModal()">+ Add New Director</button>
+    </div>
 
-    <div class="search-container">
-        <label>🔍 Search:</label>
-        <input type="text" id="searchInput" placeholder="Enter director name..." oninput="debounceSearch()">
-        <select id="limitSelect" onchange="resetAndFetch()">
-            <option value="10">10 Rows</option>
-            <option value="20">20 Rows</option>
-            <option value="50">50 Rows</option>
-        </select>
+    <div class="filter-panel">
+        <div class="filter-group">
+            <label>Name:</label>
+            <input type="text" id="filter_name" placeholder="Search..." oninput="debounceSearch()">
+        </div>
+
+        <div class="filter-group">
+            <label>Country:</label>
+            <select id="filter_country" onchange="reloadTable()">
+                <option value="">All Countries</option>
+                </select>
+        </div>
+
+        <div class="filter-group">
+            <label>DCA Member:</label>
+            <select id="filter_member" onchange="reloadTable()">
+                <option value="">All</option>
+                <option value="1">Yes</option>
+                <option value="0">No</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label>Age Range:</label>
+            <div style="display: flex; gap: 5px;">
+                <input type="number" id="min_age" placeholder="Min" style="width: 60px;" onchange="reloadTable()">
+                <input type="number" id="max_age" placeholder="Max" style="width: 60px;" onchange="reloadTable()">
+            </div>
+        </div>
+
+        <div class="sort-group">
+            <label style="font-weight:bold; margin-right:5px;">Sort:</label>
+            
+            <label class="radio-label">
+                <input type="radio" name="sort" value="movie_count" onchange="reloadTable()"> Movies
+            </label>
+            <label class="radio-label">
+                <input type="radio" name="sort" value="age" onchange="reloadTable()"> Age
+            </label>
+            <label class="radio-label">
+                <input type="radio" name="sort" value="director_name" onchange="reloadTable()"> Name
+            </label>
+        </div>
+
+        <div class="filter-group" style="margin-left: auto;">
+            <label>Rows:</label>
+            <select id="size_select" onchange="reloadTable()">
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+            </select>
+        </div>
     </div>
 
     <table id="directorTable">
@@ -112,10 +144,10 @@
                 <th width="50">ID</th>
                 <th width="200">Director</th>
                 <th width="100">Country</th>
-                <th>Movies</th>
-                <th width="120">Birth Date</th>
+                <th width="80" style="text-align:center;">Movies</th>
+                <th width="80" style="text-align:center;">Age</th>
                 <th width="100" style="text-align:center;">DCA Member</th>
-                <th width="140" style="text-align: center;">Actions</th>
+                <th width="180" style="text-align: center;">Actions</th>
             </tr>
         </thead>
         <tbody></tbody>
@@ -127,66 +159,138 @@
         <button id="nextBtn" class="page-btn" onclick="changePage(1)">Next</button>
     </div>
 
-    <div id="editModal" class="modal">
+    <div id="formModal" class="modal">
         <div class="modal-content">
-            <h2 style="margin-top:0;">Edit Director</h2>
+            <span class="close" onclick="closeModal('formModal')">&times;</span>
+            <h2 id="modalTitle" style="margin-top:0; color: #2c3e50;">Add Director</h2>
             <hr style="border:0; border-top:1px solid #eee; margin-bottom:20px;">
             
-            <form id="editForm">
-                <input type="hidden" id="edit_id"> 
+            <input type="hidden" id="dir_id"> 
 
-                <div class="form-group">
-                    <label>Name:</label>
-                    <input type="text" id="edit_name" required>
-                </div>
+            <div class="form-group">
+                <label>Name:</label>
+                <input type="text" id="form_name" required>
+            </div>
 
-                <div class="form-group">
-                    <label>Country:</label>
-                    <select id="edit_country"></select>
-                </div>
+            <div class="form-group">
+                <label>Country:</label>
+                <select id="form_country">
+                    <option value="">-- Select Country --</option>
+                </select>
+            </div>
 
-                <div class="form-group">
-                    <label>Birth Date:</label>
-                    <input type="date" id="edit_birthdate">
-                </div>
+            <div class="form-group">
+                <label>Birth Date:</label>
+                <input type="date" id="form_birthdate">
+            </div>
 
-                <div class="form-group">
-                    <label>DCA Membership:</label>
-                    <select id="edit_member">
-                        <option value="Yes">Yes (Member)</option>
-                        <option value="No">No</option>
-                    </select>
-                </div>
+            <div class="form-group">
+                <label>DCA Membership:</label>
+                <select id="form_member">
+                    <option value="No">No</option>
+                    <option value="Yes">Yes (Member)</option>
+                </select>
+            </div>
 
-                <div style="text-align: right; margin-top: 20px;">
-                    <button type="button" class="btn btn-cancel" onclick="closeModal()">Cancel</button>
-                    <button type="button" class="btn btn-save" onclick="saveDirector()">Save</button>
-                </div>
-            </form>
+            <div style="text-align: right; margin-top: 20px;">
+                <button type="button" class="btn btn-close" onclick="closeModal('formModal')">Cancel</button>
+                <button type="button" class="btn btn-success" onclick="saveDirector()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="detailsModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('detailsModal')">&times;</span>
+            <h3 style="border-bottom: 2px solid #17a2b8; padding-bottom: 10px;">Director Details</h3>
+            <div id="detailsContent"></div>
         </div>
     </div>
 
     <script>
-        const API_URL = "http://127.0.0.1:5000/api";
         let currentPage = 1;
-        let searchTimeout = null;
+        let isEditing = false;
+        let debounceTimer = null;
 
         document.addEventListener('DOMContentLoaded', () => {
-            fetchDirectors();
-            fetchCountries();
+            fetchCountries(); // For filters and modals
+            reloadTable();
         });
 
-        // 1. LIST DATA
+        // --- AUTH CONTROL ---
+        function checkAuth() {
+            fetch('/api/check-auth').then(res => res.json()).then(data => {
+                const adminElements = document.querySelectorAll('.admin-only');
+                if (data.is_logged_in) {
+                    adminElements.forEach(el => el.style.display = 'inline-block');
+                    document.getElementById('loginBtn').style.display = 'none';
+                    document.getElementById('logoutBtn').style.display = 'inline-block';
+                } else {
+                    adminElements.forEach(el => el.style.display = 'none');
+                    document.getElementById('loginBtn').style.display = 'inline-block';
+                    document.getElementById('logoutBtn').style.display = 'none';
+                }
+            });
+        }
+        function logout() { fetch('/api/logout', { method: 'POST' }).then(() => window.location.reload()); }
+
+        // --- DATA FETCHING ---
+        function fetchCountries() {
+            fetch('/api/countries?size=300').then(res => res.json()).then(data => {
+                const modalSelect = document.getElementById('form_country');
+                const filterSelect = document.getElementById('filter_country');
+                
+                let opts = '';
+                if(data.data) {
+                    data.data.forEach(c => {
+                        opts += `<option value="${c.country_id}">${c.country_code}</option>`;
+                    });
+                }
+                modalSelect.innerHTML = '<option value="">-- Select Country --</option>' + opts;
+                filterSelect.innerHTML = '<option value="">All Countries</option>' + opts;
+            });
+        }
+
+        function reloadTable() { currentPage = 1; fetchDirectors(); }
+        function debounceSearch() { clearTimeout(debounceTimer); debounceTimer = setTimeout(reloadTable, 300); }
+        function changePage(step) { currentPage += step; fetchDirectors(); }
+
         function fetchDirectors() {
-            const name = document.getElementById('searchInput').value;
-            const size = document.getElementById('limitSelect').value;
+            const name = document.getElementById('filter_name').value;
+            const country = document.getElementById('filter_country').value;
+            const member = document.getElementById('filter_member').value;
+            const minAge = document.getElementById('min_age').value;
+            const maxAge = document.getElementById('max_age').value;
+            const size = document.getElementById('size_select').value;
             
-            fetch(`${API_URL}/directors?page=${currentPage}&size=${size}&name=${name}`)
+            // Get Sort Radio
+            let sort = 'director_id'; 
+            let order = 'DESC';
+            const sortRadio = document.querySelector('input[name="sort"]:checked');
+            if(sortRadio) {
+                sort = sortRadio.value;
+                // If sorting by name, ASC is better. For Age/Movies, DESC is better.
+                if(sort === 'director_name') order = 'ASC'; 
+            }
+
+            let url = `/api/directors?page=${currentPage}&size=${size}&name=${name}&sort=${sort}&order=${order}`;
+            if(country) url += `&country_id=${country}`;
+            if(member) url += `&is_member=${member}`;
+            if(minAge) url += `&min_age=${minAge}`;
+            if(maxAge) url += `&max_age=${maxAge}`;
+            
+            fetch(url)
                 .then(res => res.json())
                 .then(data => {
                     if(data.error) { alert(data.error); return; }
                     renderTable(data.data);
-                    updatePagination(data.total, size);
+                    
+                    const totalPages = Math.ceil(data.total / size) || 1;
+                    document.getElementById('pageIndicator').textContent = `Page ${currentPage} / ${totalPages}`;
+                    document.getElementById('prevBtn').disabled = (currentPage <= 1);
+                    document.getElementById('nextBtn').disabled = (currentPage >= totalPages);
+                    
+                    checkAuth();
                 })
                 .catch(err => console.error(err));
         }
@@ -196,70 +300,49 @@
             tbody.innerHTML = '';
 
             if (!directors || directors.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">No records found.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px;">No records found.</td></tr>';
                 return;
             }
 
             directors.forEach(d => {
                 const tr = document.createElement('tr');
-                let bDate = d.director_birthdate && d.director_birthdate !== 'None' 
-                    ? d.director_birthdate.split(' ')[0] : '-';
-
-                // Badge Logic
+                
                 let badgeClass = (d.member_of_dca === 'Yes') ? 'yes' : 'no';
                 let badgeText = (d.member_of_dca === 'Yes') ? 'YES' : 'NO';
+                let ageDisplay = d.age !== null ? d.age : '-';
 
                 tr.innerHTML = `
                     <td>${d.director_id}</td>
                     <td><b>${d.director_name}</b></td>
                     <td>${d.country_name || '-'}</td>
-                    <td style="font-size:0.9em; color:#666;">${d.movies || '-'}</td>
-                    <td>${bDate}</td>
+                    <td style="text-align:center;">${d.movie_count}</td>
+                    <td style="text-align:center;">${ageDisplay}</td>
                     <td style="text-align:center;"><span class="badge ${badgeClass}">${badgeText}</span></td>
                     <td style="text-align:center;">
-                        <button class="btn btn-edit" onclick="openEditModal(${d.director_id})">Edit</button>
-                        <button class="btn btn-delete" onclick="deleteDirector(${d.director_id})">Delete</button>
+                        <button class="btn btn-info" onclick="openDetails(${d.director_id})">Details</button>
+                        <button class="btn btn-edit admin-only" onclick="openEdit(${d.director_id})">Edit</button>
+                        <button class="btn btn-delete admin-only" onclick="deleteDirector(${d.director_id})">Delete</button>
                     </td>
                 `;
                 tbody.appendChild(tr);
             });
         }
 
-        // 2. OPEN MODAL
-        function openEditModal(id) {
-            fetch(`${API_URL}/directors/${id}`)
-                .then(res => res.json())
-                .then(d => {
-                    if(d.error) { alert(d.error); return; }
-
-                    document.getElementById('edit_id').value = d.director_id;
-                    document.getElementById('edit_name').value = d.director_name; 
-                    document.getElementById('edit_country').value = d.country_id;
-                    document.getElementById('edit_member').value = d.member_of_dca || 'No';
-
-                    if(d.director_birthdate && d.director_birthdate !== 'None') {
-                        document.getElementById('edit_birthdate').value = d.director_birthdate.split(' ')[0];
-                    } else {
-                        document.getElementById('edit_birthdate').value = '';
-                    }
-
-                    document.getElementById('editModal').style.display = "block";
-                })
-                .catch(err => alert("Data fetch error: " + err));
-        }
-
-        // 3. SAVE
+        // --- CUD OPERATIONS (Create, Update, Delete) ---
         function saveDirector() {
-            const id = document.getElementById('edit_id').value;
+            const id = document.getElementById('dir_id').value;
             const data = {
-                director_name: document.getElementById('edit_name').value,
-                country_id: document.getElementById('edit_country').value,
-                director_birthdate: document.getElementById('edit_birthdate').value,
-                member_of_dca: document.getElementById('edit_member').value
+                director_name: document.getElementById('form_name').value,
+                country_id: document.getElementById('form_country').value,
+                director_birthdate: document.getElementById('form_birthdate').value,
+                member_of_dca: document.getElementById('form_member').value
             };
 
-            fetch(`${API_URL}/directors/${id}`, {
-                method: 'PUT',
+            const url = isEditing ? `/api/directors/${id}` : '/api/directors';
+            const method = isEditing ? 'PUT' : 'POST';
+
+            fetch(url, {
+                method: method,
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(data)
             })
@@ -267,52 +350,75 @@
             .then(result => {
                 if(result.error) alert("Error: " + result.error);
                 else {
-                    alert("Updated successfully!");
-                    closeModal();
+                    closeModal('formModal');
                     fetchDirectors();
                 }
             });
         }
 
-        // 4. DELETE
         function deleteDirector(id) {
-            if(!confirm("Are you sure you want to delete this director?")) return;
-            fetch(`${API_URL}/directors/${id}`, { method: 'DELETE' })
+            if(!confirm("Are you sure? This action cannot be undone.")) return;
+            fetch(`/api/directors/${id}`, { method: 'DELETE' })
                 .then(res => res.json())
                 .then(data => {
                     if(data.error) alert("Error: " + data.error);
-                    else {
-                        alert("Director deleted.");
-                        fetchDirectors();
-                    }
+                    else fetchDirectors();
                 });
         }
 
-        // Helper Functions
-        function fetchCountries() {
-            fetch(`${API_URL}/countries`).then(res => res.json()).then(data => {
-                const select = document.getElementById('edit_country');
-                select.innerHTML = '';
-                data.forEach(c => {
-                    const opt = document.createElement('option');
-                    opt.value = c.country_id;
-                    opt.textContent = c.country_code;
-                    select.appendChild(opt);
+        // --- MODALS ---
+        function openAddModal() {
+            isEditing = false;
+            document.getElementById('modalTitle').innerText = "Add Director";
+            document.getElementById('form_name').value = "";
+            document.getElementById('form_country').value = "";
+            document.getElementById('form_birthdate').value = "";
+            document.getElementById('form_member').value = "No";
+            document.getElementById('formModal').style.display = "block";
+        }
+
+        function openEdit(id) {
+            fetch(`/api/directors/${id}`)
+                .then(res => res.json())
+                .then(d => {
+                    if(d.error) { alert(d.error); return; }
+                    isEditing = true;
+                    document.getElementById('modalTitle').innerText = "Edit Director";
+                    document.getElementById('dir_id').value = d.director_id;
+                    document.getElementById('form_name').value = d.director_name; 
+                    document.getElementById('form_country').value = d.country_id;
+                    document.getElementById('form_member').value = d.member_of_dca || 'No';
+
+                    if(d.director_birthdate && d.director_birthdate !== 'None') {
+                        document.getElementById('form_birthdate').value = d.director_birthdate.split(' ')[0];
+                    }
+                    document.getElementById('formModal').style.display = "block";
                 });
+        }
+
+        function openDetails(id) {
+            fetch(`/api/directors/${id}`).then(res => res.json()).then(data => {
+                if(data.error) { alert(data.error); return; }
+                let filmsHtml = '<ul style="padding-left:20px;">';
+                if(data.films && data.films.length > 0) {
+                    data.films.forEach(f => filmsHtml += `<li><strong>${f.title}</strong> (${f.year}) - ⭐ ${f.imdb_rating}</li>`);
+                } else filmsHtml += '<li>No movies found.</li>';
+                filmsHtml += '</ul>';
+                
+                const bDate = data.director_birthdate ? data.director_birthdate.split(' ')[0] : '-';
+                document.getElementById('detailsContent').innerHTML = `
+                    <p><strong>Name:</strong> ${data.director_name}</p>
+                    <p><strong>Country:</strong> ${data.country_code || '-'}</p>
+                    <p><strong>Birthdate:</strong> ${bDate}</p>
+                    <p><strong>DCA Member:</strong> ${data.member_of_dca}</p>
+                    <hr><h4>Filmography</h4>${filmsHtml}
+                `;
+                document.getElementById('detailsModal').style.display = "block";
             });
         }
 
-        function closeModal() { document.getElementById('editModal').style.display = "none"; }
-        function debounceSearch() { clearTimeout(searchTimeout); searchTimeout = setTimeout(() => { currentPage=1; fetchDirectors(); }, 500); }
-        function resetAndFetch() { currentPage = 1; fetchDirectors(); }
-        function changePage(step) { currentPage += step; if(currentPage < 1) currentPage=1; fetchDirectors(); }
-        function updatePagination(total, size) {
-            const totalPages = Math.ceil(total / size) || 1;
-            document.getElementById('pageIndicator').textContent = `Page ${currentPage} / ${totalPages}`;
-            document.getElementById('prevBtn').disabled = (currentPage === 1);
-            document.getElementById('nextBtn').disabled = (currentPage >= totalPages);
-        }
-        window.onclick = function(event) { if (event.target == document.getElementById('editModal')) closeModal(); }
+        function closeModal(id) { document.getElementById(id).style.display = "none"; }
+        window.onclick = function(event) { if (event.target.className === 'modal') event.target.style.display='none'; }
     </script>
 </body>
 </html>

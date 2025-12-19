@@ -181,9 +181,28 @@ CREATE TABLE Country_Film (
 );
 
 
+-- ----------------------------------------------------
+-- Authentication User Table
+-- ----------------------------------------------------
+CREATE TABLE User (
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    role VARCHAR(20) DEFAULT 'user' -- 'admin' veya 'user' olabilir
+);
 
 
-
+-- Hangi kullanıcının hangi filmi favorilediğini tutan tablo
+CREATE TABLE User_Favorite (
+    user_id INT NOT NULL,
+    film_id INT NOT NULL,
+    added_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    
+    PRIMARY KEY (user_id, film_id), -- Aynı filmi iki kere favorileyemesin
+    
+    FOREIGN KEY (user_id) REFERENCES User(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (film_id) REFERENCES Film(film_id) ON DELETE CASCADE
+);
 
 
 

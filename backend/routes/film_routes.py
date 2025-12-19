@@ -1,236 +1,231 @@
 from flask import Blueprint, jsonify, current_app, request
+from flask_login import login_required 
 
-# 1. Blueprint oluşturulur
 film_bp = Blueprint('films', __name__)
 
-# 2. Yardımcı Fonksiyon: Veritabanı Bağlantısı
 def get_db_connection():
     db_pool = current_app.extensions.get('mysqlpool') or getattr(current_app, 'db_pool', None)
     if not db_pool:
-        raise ConnectionError("Veritabanı bağlantısı kurulamadı. Lütfen sunucunuzu kontrol edin.")
-    # mysql.connector.pooling.MySQLConnectionPool kullanıyorsak doğru method get_connection()
+        raise ConnectionError("Database connection failed.")
     return db_pool.get_connection()
 
-# 3. GET Tüm Filmler Rotası
+# ---------------------------------------------------------
+# 1. GET — List All Films
+# ---------------------------------------------------------
 @film_bp.route('/films', methods=['GET'])
 def get_all_films():
-    """Tüm filmleri filtreleyerek ve sayfalayarak çeker."""
     try:
-        # 1. Parametreleri Al
         page = int(request.args.get('page', 1))
         size = int(request.args.get('size', 10))
-        title = request.args.get('title', '')      # Arama kelimesi
-        year = request.args.get('year', '')        # Yıl filtresi
-        sort_by = request.args.get('sort', 'imdb_rating') # Sıralama
+        title = request.args.get('title', '')
+        year = request.args.get('year', '')
+        sort_by = request.args.get('sort', 'imdb_rating')
+        order = request.args.get('order', 'DESC') 
         
         offset = (page - 1) * size
 
-        # 2. Dinamik SQL Sorgusu Oluşturma
-        base_query = "SELECT film_id, title, year, imdb_rating FROM Film"
-        where_clauses = []
+        base_query = """
+            SELECT film_id, title, year, imdb_rating, runtime, budget, gross, profit 
+            FROM Film WHERE 1=1
+        """
         params = []
 
-        # Eğer başlık girildiyse (Partial Match - LIKE)
         if title:
-            where_clauses.append("title LIKE %s")
-            params.append(f"%{title}%") # % işareti 'içinde geçen' araması yapar
-
-        # Eğer yıl seçildiyse (Exact Match)
-        if year:
-            where_clauses.append("year = %s")
-            params.append(year)
-
-        # WHERE şartlarını birleştir
-        if where_clauses:
-            base_query += " WHERE " + " AND ".join(where_clauses)
-
-        # Sıralama (Sort) Ekleme
-        # Güvenlik için sadece izin verilen kolonları kontrol et
-        allowed_sorts = {
-            'year': 'year DESC',         # Yıla göre (Yeni -> Eski)
-            'imdb_rating': 'imdb_rating DESC', # Puana göre (Yüksek -> Düşük)
-            'film_id': 'film_id ASC'          # ID'ye göre (1, 2, 3... Artan)
-        }
-        order_sql = allowed_sorts.get(sort_by, 'film_id ASC') # Varsayılan sıralama
-        base_query += f" ORDER BY {order_sql}"
-
-        # Sayfalama Ekleme
-        final_query = base_query + " LIMIT %s OFFSET %s;"
+            base_query += " AND title LIKE %s"
+            params.append(f"%{title}%")
+        if year and year.isdigit():
+            base_query += " AND year = %s"
+            params.append(int(year))
         
-        # Parametre listesine limit ve offset'i de ekle
-        params.extend([size, offset])
+        valid_sorts = ['film_id', 'title', 'year', 'imdb_rating', 'profit']
+        if sort_by not in valid_sorts: sort_by = 'imdb_rating'
+        if order.upper() not in ['ASC', 'DESC']: order = 'DESC'
 
+        final_query = f"{base_query} ORDER BY {sort_by} {order} LIMIT %s OFFSET %s"
+        
         with get_db_connection() as conn:
             cursor = conn.cursor(dictionary=True)
-            cursor.execute(final_query, tuple(params))
-            films = cursor.fetchall()
             
-            # --- Toplam Sayıyı Bul (Sayfalama Butonları İçin Gerekli) ---
-            # Aynı WHERE şartlarıyla COUNT almamız lazım
-            count_query = "SELECT COUNT(*) AS total FROM Film"
-            if where_clauses:
-                count_query += " WHERE " + " AND ".join(where_clauses)
+            count_query = "SELECT COUNT(*) as total FROM Film WHERE 1=1"
+            if title: count_query += " AND title LIKE %s"
+            if year and year.isdigit(): count_query += " AND year = %s"
             
-            # Count sorgusu için sadece filtre parametrelerini kullan (limit/offset hariç)
-            count_params = params[:-2] 
-            cursor.execute(count_query, tuple(count_params))
+            cursor.execute(count_query, params if title or year else [])
             total = cursor.fetchone()['total']
 
-            return jsonify({
-                "page": page,
-                "size": size,
-                "total": total,
-                "data": films
-            })
+            params.append(size)
+            params.append(offset)
+            cursor.execute(final_query, params)
+            films = cursor.fetchall()
+            
+            return jsonify({"data": films, "total": total, "page": page, "size": size})
 
     except Exception as e:
-        print(f"SQL Hata: {e}")
+        print(f"[ERROR] get_all_films: {e}")
         return jsonify({"error": str(e)}), 500
 
-
-
-# 4. GET Belirli Bir Film Rotası
+# ---------------------------------------------------------
+# 2. GET — Film Details
+# ---------------------------------------------------------
 @film_bp.route('/films/<int:film_id>', methods=['GET'])
-def get_film_by_id(film_id):
-    """
-    Belirli bir filmi ID'ye göre çeker.
-    EKSTRA: Yönetmen adı, Ülke kodu ve Oyuncuları da getirir.
-    """
+def get_film_details(film_id):
     try:
         with get_db_connection() as conn:
             cursor = conn.cursor(dictionary=True)
-
-            # 1. Ana Film Bilgileri + Yönetmen + Ülke (JOIN işlemi)
-            # Not: Director ve Country tablolarının isimlerini varsayarak yazdım.
-            # Eğer tablolarda 'director_name' değil 'name' yazıyorsa düzeltebilirsin.
-            query_film = """
-                SELECT 
-                    f.*, 
-                    d.director_name, 
-                    c.country_code 
+            
+            # 1. Film Bilgileri (Yönetmen ve Ülke Dahil)
+            # Film tablosundaki director_id ve country_id ile join yapıyoruz
+            query = """
+                SELECT f.*, d.director_name, c.country_code 
                 FROM Film f
                 LEFT JOIN Director d ON f.director_id = d.director_id
                 LEFT JOIN Country c ON f.country_id = c.country_id
-                WHERE f.film_id = %s;
+                WHERE f.film_id = %s
             """
-            cursor.execute(query_film, (film_id,))
+            cursor.execute(query, (film_id,))
             film = cursor.fetchone()
+            if not film: return jsonify({"error": "Film not found"}), 404
 
-            if not film:
-                return jsonify({"error": "Film bulunamadı."}), 404
-
-            # 2. Bu filme ait Oyuncuları (Actors) Çekme
-            # Film_Actor ara tablosunu kullanarak Actor tablosuna gidiyoruz.
-            query_actors = """
+            # 2. Oyuncular
+            act_query = """
                 SELECT a.actor_name 
-                FROM Actor a
-                JOIN Film_Actor fa ON a.actor_id = fa.actor_id
-                WHERE fa.film_id = %s;
+                FROM Actor a 
+                JOIN film_actor fa ON a.actor_id = fa.actor_id 
+                WHERE fa.film_id = %s 
+                LIMIT 10
             """
-            cursor.execute(query_actors, (film_id,))
+            cursor.execute(act_query, (film_id,))
             actors = cursor.fetchall()
-            
-            # Aktörleri listeye çevir (Sadece isimleri)
-            actor_list = [a['actor_name'] for a in actors]
-            film['actors'] = actor_list
+            film['actors'] = [a['actor_name'] for a in actors]
 
-        
-            # 3. Bu filme ait Yorumları (Reviewers) Çekme
-            # Film_Reviewer tablosu üzerinden Reviewer tablosuna gidiyoruz
-            # (Eğer yorum içeriği Film_Reviewer tablosundaysa 'fr.content' gibi çekmelisin)
-            query_reviews = """
-                SELECT r.reviewer_id
-                FROM Reviewer r
-                JOIN Film_Reviewer fr ON r.reviewer_id = fr.reviewer_id
-                WHERE fr.film_id = %s;
-            """
-            cursor.execute(query_reviews, (film_id,))
-            reviews = cursor.fetchall()
-
-            # Yorumcuları listeye çevir
-            review_list = [r['reviewer_id'] for r in reviews]
-            film['reviewers'] = review_list
-
-            # JSON yanıtı (Artık içinde actors ve reviewers var)
             return jsonify(film)
 
-    except ConnectionError as e:
-        return jsonify({"error": str(e)}), 503
     except Exception as e:
-        print(f"SQL Hata Detayı: {e}")
-        return jsonify({
-            "error": "Veritabanı sorgusu başarısız oldu.",
-            "details": str(e)
-        }), 500
+        print(f"[ERROR] get_film_details: {e}")
+        return jsonify({"error": str(e)}), 500
+
+# ---------------------------------------------------------
+# 3. CREATE — Add New Film (DÜZELTİLDİ)
+# ---------------------------------------------------------
+@film_bp.route('/films', methods=['POST'])
+# @login_required  <-- Login sistemini aktif ettiğinde bunu aç
+def create_film():
+    data = request.get_json()
+    title = data.get('title')
     
+    # Frontend'den gelen ID'ler
+    director_id = data.get('director_id') 
+    country_id = data.get('country_id')   
 
+    if not title:
+        return jsonify({"error": "Title is required"}), 400
+    
+    # HATA ÖNLEYİCİ: Eğer ID seçilmemişse varsayılan 1 (Genelde USA) atayalım ki veritabanı patlamasın.
+    # Ama ideali frontend'den zorunlu seçtirmektir.
+    if not director_id: return jsonify({"error": "Director is required"}), 400
+    if not country_id: country_id = 1 
 
-# 5. UPDATE (PUT) - Film Güncelleme
-@film_bp.route('/films/<int:film_id>', methods=['PUT'])
-def update_film(film_id):
-    """Var olan bir filmin bilgilerini günceller."""
     try:
-        data = request.get_json()
-        
-        # Frontend'den gelen verileri alıyoruz
-        title = data.get('title')
-        year = data.get('year')
-        imdb_rating = data.get('imdb_rating')
-        runtime = data.get('runtime')
-        budget = data.get('budget')
-        gross = data.get('gross')
-        
-        # --- VALIDATION (Doğrulama) KISMI ---
-        # Title boş mu? (Hem None kontrolü hem de boş tırnak "" kontrolü)
-        if not title or title.strip() == "":
-            return jsonify({"error": "Film başlığı boş bırakılamaz!"}), 400
-            
-        # Year boş mu?
-        if not year:
-             return jsonify({"error": "Yıl alanı boş bırakılamaz!"}), 400
-
-        # Kar (Profit) hesabı: Backend tarafında otomatik yapalım
-        # Profit = Gross - Budget
-        profit = None
-        if budget is not None and gross is not None:
-             # Gelen veri string olabilir, int'e çevirip işlem yapalım
-            try:
-                profit = int(gross) - int(budget)
-            except ValueError:
-                profit = 0
-
-        # Veritabanı Bağlantısı
         with get_db_connection() as conn:
-                
-                cursor = conn.cursor()
-                try:
-                    # SQL UPDATE Sorgusu
-                    update_query = """
-                        UPDATE Film 
-                        SET title = %s, 
-                            year = %s, 
-                            imdb_rating = %s,
-                            runtime = %s,
-                            budget = %s,
-                            gross = %s,
-                            profit = %s
-                        WHERE film_id = %s
-                    """
-                    cursor.execute(update_query, (title, year, imdb_rating, runtime, budget, gross, profit, film_id))
-                    conn.commit() # Hata yoksa kaydet
+            cursor = conn.cursor()
+            
+            # SQL INSERT GÜNCELLENDİ: director_id ve country_id eklendi
+            query = """
+                INSERT INTO Film (title, year, imdb_rating, runtime, budget, gross, profit, director_id, country_id)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+            """
+            budget = data.get('budget', 0)
+            gross = data.get('gross', 0)
+            profit = (int(gross or 0) - int(budget or 0))
 
-                    if cursor.rowcount == 0:
-                        return jsonify({"error": "Güncellenecek kayıt bulunamadı veya veri değişmedi."}), 404
+            cursor.execute(query, (
+                title,
+                data.get('year'),
+                data.get('imdb_rating'),
+                data.get('runtime'),
+                budget,
+                gross,
+                profit,
+                director_id,  # <-- ARTIK EKLENİYOR
+                country_id    # <-- ARTIK EKLENİYOR
+            ))
+            new_film_id = cursor.lastrowid
+            
+            # İlişki tablolarını da doldurmak istersen (Zorunlu değil çünkü Film tablosunda zaten var)
+            # cursor.execute("INSERT IGNORE INTO director_film (film_id, director_id) VALUES (%s, %s)", (new_film_id, director_id))
+            # cursor.execute("INSERT IGNORE INTO Country_Film (film_id, country_id) VALUES (%s, %s)", (new_film_id, country_id))
 
-                    return jsonify({"message": "Film başarıyla güncellendi.", "id": film_id})
-
-                except Exception as sql_err:
-                    conn.rollback() # HATA OLURSA GERİ AL
-                    raise sql_err # Hatayı dışarıdaki except bloğuna fırlat
-
+            conn.commit()
+            return jsonify({"message": "Film created successfully", "id": new_film_id}), 201
+            
     except Exception as e:
-        print(f"Update Hatası: {e}")
-        # Hata tipine göre mesaj verilebilir
-        if "Incorrect integer value" in str(e):
-            return jsonify({"error": "Lütfen sayısal alanlara geçerli sayılar giriniz."}), 400
-        return jsonify({"error": "Güncelleme başarısız.", "details": str(e)}), 500
+        print(f"[ERROR] create_film: {e}")
+        return jsonify({"error": str(e)}), 500
+
+# ---------------------------------------------------------
+# 4. UPDATE — Update Film
+# ---------------------------------------------------------
+@film_bp.route('/films/<int:film_id>', methods=['PUT'])
+# @login_required 
+def update_film(film_id):
+    data = request.get_json()
+    director_id = data.get('director_id')
+    country_id = data.get('country_id')
+
+    try:
+        with get_db_connection() as conn:
+            cursor = conn.cursor()
+            
+            budget = data.get('budget', 0)
+            gross = data.get('gross', 0)
+            profit = int(gross or 0) - int(budget or 0)
+
+            # Update sorgusuna da director_id ve country_id ekledik
+            query = """
+                UPDATE Film 
+                SET title=%s, year=%s, imdb_rating=%s, runtime=%s, budget=%s, gross=%s, profit=%s, director_id=%s, country_id=%s
+                WHERE film_id=%s
+            """
+            cursor.execute(query, (
+                data.get('title'),
+                data.get('year'),
+                data.get('imdb_rating'),
+                data.get('runtime'),
+                budget,
+                gross,
+                profit,
+                director_id,
+                country_id,
+                film_id
+            ))
+            conn.commit()
+            return jsonify({"message": "Film updated successfully"})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+# ---------------------------------------------------------
+# 5. DELETE — Delete Film
+# ---------------------------------------------------------
+@film_bp.route('/films/<int:film_id>', methods=['DELETE'])
+# @login_required 
+def delete_film(film_id):
+    try:
+        with get_db_connection() as conn:
+            cursor = conn.cursor()
+            
+            # Önce bağlı tabloları temizle (FK Hatası almamak için)
+            cursor.execute("DELETE FROM film_actor WHERE film_id = %s", (film_id,))
+            cursor.execute("DELETE FROM director_film WHERE film_id = %s", (film_id,))
+            cursor.execute("DELETE FROM Country_Film WHERE film_id = %s", (film_id,))
+            cursor.execute("DELETE FROM film_reviewer WHERE film_id = %s", (film_id,)) 
+
+            # Şimdi filmi sil
+            cursor.execute("DELETE FROM Film WHERE film_id = %s", (film_id,))
+            conn.commit()
+            
+            if cursor.rowcount == 0:
+                return jsonify({"error": "Film not found"}), 404
+            
+            return jsonify({"message": "Film deleted successfully"})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500

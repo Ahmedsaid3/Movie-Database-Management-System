@@ -4,122 +4,86 @@
     <meta charset="UTF-8">
     <title>Reviewer Management</title>
     <style>
-        /* --- GENEL STİLLER (DİĞER SAYFALARLA AYNI) --- */
+        /* Base Styles */
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; background-color: #f4f6f9; color: #333; }
         
-        /* --- NAVIGASYON ÇUBUĞU --- */
-        .navbar {
-            background-color: #34495e;
-            overflow: hidden;
-            border-radius: 8px;
-            margin-bottom: 25px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
-        .navbar a {
-            float: left;
-            display: block;
-            color: #ecf0f1;
-            text-align: center;
-            padding: 14px 20px;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 15px;
-            transition: background-color 0.3s;
-        }
-        .navbar a:hover {
-            background-color: #2c3e50;
-            color: #3498db;
-        }
-        /* Aktif Sayfa (Reviewers) */
-        .navbar a.active {
-            background-color: #2980b9;
-            color: white;
-        }
+        /* Navbar */
+        .navbar { background-color: #34495e; overflow: hidden; border-radius: 8px; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .navbar a { float: left; display: block; color: #ecf0f1; text-align: center; padding: 14px 20px; text-decoration: none; font-weight: 600; font-size: 15px; transition: background-color 0.3s; }
+        .navbar a:hover { background-color: #2c3e50; color: #3498db; }
+        .navbar a.active { background-color: #2980b9; color: white; }
 
-        h1 { color: #2c3e50; border-bottom: 3px solid #3498db; display: inline-block; padding-bottom: 5px; }
-
-        /* --- FİLTRE PANELİ --- */
-        .filter-panel { 
-            background: white; 
-            padding: 20px; 
-            border-radius: 8px; 
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05); 
-            margin-bottom: 20px; 
-            display: flex;
-            gap: 15px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-        
+        /* Filter Panel */
+        .filter-panel { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 20px; display: flex; gap: 15px; align-items: center; flex-wrap: wrap; }
         .filter-group { display: flex; flex-direction: column; gap: 5px; }
         .filter-group label { font-size: 0.85em; font-weight: bold; color: #555; }
-        .filter-panel input, .filter-panel select { padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
+        input, select { padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
 
-        /* Radio Group (Sort By) Styling */
-        .radio-group { display: flex; align-items: center; gap: 10px; background: #f8f9fa; padding: 5px 15px; border-radius: 20px; border: 1px solid #ddd; height: 38px;}
-        .radio-group label { cursor: pointer; font-size: 0.9em; margin-bottom: 0;}
-        .radio-group input { margin-right: 5px; }
-
-        /* --- TABLO TASARIMI --- */
+        /* Table */
         .reviewer-table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
         .reviewer-table th, .reviewer-table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #eee; }
         .reviewer-table th { background-color: #34495e; color: white; font-weight: 600; }
         .reviewer-table tr:hover { background-color: #f1f5f9; }
 
-        /* --- BUTONLAR --- */
-        .btn { padding: 6px 12px; cursor: pointer; border: none; border-radius: 4px; font-size: 13px; color: white; margin-right: 5px;}
+        /* Buttons */
+        button { padding: 6px 12px; cursor: pointer; border: none; border-radius: 4px; font-size: 13px; color: white; margin-right: 5px;}
+        .btn-success { background-color: #27ae60; }
         .btn-edit { background-color: #f39c12; }
         .btn-delete { background-color: #e74c3c; }
+        .btn-info { background-color: #17a2b8; } /* Details Button */
         .btn-close { background-color: #95a5a6; }
-        .btn-save { background-color: #27ae60; }
         
-        /* --- PAGINATION --- */
-        #pagination-controls { text-align: center; margin-top: 20px; }
-        #pagination-controls button {
-            padding: 8px 16px; margin: 0 5px; cursor: pointer; background-color: #3498db; color: white; border: none; border-radius: 4px;
-        }
-        #pagination-controls button:disabled { background-color: #ccc; cursor: not-allowed; }
+        /* Auth */
+        .admin-only { display: none; }
 
-        /* --- MODAL --- */
+        /* Modal */
         .modal { display:none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5); }
-        .modal-content { background-color: #fefefe; margin: 10% auto; padding: 25px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); width: 400px; }
-        
+        .modal-content { background-color: #fefefe; margin: 10% auto; padding: 25px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); width: 400px; position: relative;}
+        .close { position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer; color: #aaa; }
         .form-row { margin-bottom: 15px; }
         .form-row label { display: block; margin-bottom: 5px; font-weight: bold; }
-        .form-row input, .form-row select { width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+        .form-row input, .form-row select { width: 100%; box-sizing: border-box; }
+        
+        .film-list-ul { padding-left: 20px; color: #555; max-height: 150px; overflow-y: auto; }
     </style>
 </head>
 <body>
 
     <div class="navbar">
-        <a href="director_list.html">🎬 Directors</a>
-        <a href="film_list.html">🎥 Movies</a>
-        <a href="actor_list.html">🎭 Actors</a>
-        <a href="country_list.html">🌍 Countries</a>
-        <a href="reviewer_list.html" class="active">📝 Reviewers</a>
+        <a href="/">🏠 Dashboard</a>
+        <a href="/films">Movies</a>
+        <a href="/actors">Actors</a>
+        <a href="/directors">Directors</a>
+        <a href="/countries">Countries</a>
+        <a href="/reviewers" class="active">Reviewers</a> <a href="/favorites" class="logged-in-only" style="color: #f1c40f;">★ Favorites</a>
+        
+        <div style="float: right;">
+            <a href="/login" id="loginBtn">Login</a>
+            <a href="#" id="logoutBtn" style="display:none;" onclick="logout()">Logout</a>
+        </div>
     </div>
 
-    <h1>📝 Reviewer Management</h1>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h1 style="color: #2c3e50; margin: 0;">📝 Reviewer Management</h1>
+        <button class="btn-success admin-only" onclick="openAddModal()">+ Add New Reviewer</button>
+    </div>
 
     <div class="filter-panel">
-        
         <div class="filter-group">
-            <label>Reviewer ID:</label>
+            <label>ID Search:</label>
             <input type="number" id="id_search" placeholder="Ex: 101" oninput="debounceFetch()">
         </div>
-
         <div class="filter-group">
             <label>Gender:</label>
-            <select id="gender_select" onchange="resetAndFetch()">
+            <select id="gender_select" onchange="fetchReviewers()">
                 <option value="">All</option>
                 <option value="Male">Male</option>
                 <option value="Female">Female</option>
             </select>
         </div>
-
         <div class="filter-group">
             <label>Education:</label>
-            <select id="education_select" onchange="resetAndFetch()">
+            <select id="education_select" onchange="fetchReviewers()">
                 <option value="">All</option>
                 <option value="High School">High School</option>
                 <option value="Associate">Associate Degree</option> 
@@ -128,289 +92,281 @@
                 <option value="PhD">PhD</option>
             </select>
         </div>
-        
-        <div class="filter-group">
-            <label>Sort By:</label>
-            <div class="radio-group">
-                <input type="radio" id="sort_id" name="sort_by" value="reviewer_id" checked onchange="resetAndFetch()">
-                <label for="sort_id">ID</label>
-                
-                <input type="radio" id="sort_birth" name="sort_by" value="reviewer_birthdate" onchange="resetAndFetch()">
-                <label for="sort_birth">Age</label>
-            </div>
-        </div>
-
-        <div class="filter-group" style="margin-left: auto;">
-            <label>Rows:</label>
-            <select id="limit_select" onchange="updateLimit()">
-                <option value="10" selected>10 Rows</option>
-                <option value="20">20 Rows</option>
-                <option value="50">50 Rows</option>
-            </select>
-        </div>
     </div>
 
     <table id="reviewer_table" class="reviewer-table">
         <thead>
             <tr>
-                <th width="80">ID</th>
+                <th>ID</th>
                 <th>Country</th> 
                 <th>Birth Date</th>
                 <th>Gender</th>
-                <th>Education Level</th>
-                <th width="150">Action</th>
+                <th>Education</th>
+                <th>Action</th>
             </tr>
         </thead>
-        <tbody>
-        </tbody>
+        <tbody></tbody>
     </table>
 
-    <div id="pagination-controls">
+    <div style="text-align: center; margin-top: 20px;">
         <button id="btnPrev" onclick="changePage(-1)" disabled>Previous</button>
         <span id="pageIndicator" style="margin: 0 15px; font-weight: bold;">Page 1</span>
         <button id="btnNext" onclick="changePage(1)">Next</button>
     </div>
 
-    <div id="editModal" class="modal">
+    <div id="formModal" class="modal">
         <div class="modal-content">
-            <h2 style="margin-top:0; color: #2c3e50;">Edit Reviewer</h2>
+            <span class="close" onclick="closeModal('formModal')">&times;</span>
+            <h2 id="modalTitle" style="margin-top:0; color: #2c3e50;">Add Reviewer</h2>
             <hr style="border:0; border-top:1px solid #eee; margin-bottom:20px;">
             
-            <form id="editForm">
-                <input type="hidden" id="edit_reviewer_id">
+            <input type="hidden" id="rev_id">
 
-                <div class="form-row">
-                    <label>Country:</label>
-                    <select id="edit_country"></select>
-                </div>
+            <div class="form-row">
+                <label>Country:</label>
+                <select id="form_country">
+                    <option value="">-- Select Country --</option>
+                </select>
+            </div>
 
-                <div class="form-row">
-                    <label>Birth Date:</label>
-                    <input type="date" id="edit_birthdate">
-                </div>
+            <div class="form-row">
+                <label>Birth Date:</label>
+                <input type="date" id="form_birthdate">
+            </div>
 
-                <div class="form-row">
-                    <label>Gender:</label>
-                    <select id="edit_gender">
-                        <option value="Male">Male</option>
-                        <option value="Female">Female</option>
-                    </select>
-                </div>
+            <div class="form-row">
+                <label>Gender:</label>
+                <select id="form_gender">
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                </select>
+            </div>
 
-                <div class="form-row">
-                    <label>Education Level:</label>
-                    <select id="edit_education">
-                        <option value="High School">High School</option>
-                        <option value="Associate">Associate Degree</option> 
-                        <option value="Bachelor">Bachelor's Degree</option>
-                        <option value="Master">Master's Degree</option>
-                        <option value="PhD">PhD</option>
-                    </select>
-                </div>
+            <div class="form-row">
+                <label>Education Level:</label>
+                <select id="form_education">
+                    <option value="High School">High School</option>
+                    <option value="Associate">Associate Degree</option> 
+                    <option value="Bachelor">Bachelor's Degree</option>
+                    <option value="Master">Master's Degree</option>
+                    <option value="PhD">PhD</option>
+                </select>
+            </div>
 
-                <div style="text-align: right; margin-top: 20px;">
-                    <button type="button" class="btn btn-close" onclick="closeEditModal()">Cancel</button>
-                    <button type="button" class="btn btn-save" onclick="saveReviewer()">Save Changes</button>
-                </div>
-            </form>
+            <div style="text-align: right; margin-top: 20px;">
+                <button type="button" class="btn btn-close" onclick="closeModal('formModal')">Cancel</button>
+                <button type="button" class="btn btn-success" onclick="saveReviewer()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="detailsModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('detailsModal')">&times;</span>
+            <h3 style="border-bottom: 2px solid #17a2b8; padding-bottom: 10px;">Reviewer Details</h3>
+            <div id="detailsContent"></div>
         </div>
     </div>
 
     <script>
-        // Global Değişkenler
         let currentPage = 1;
-        let pageSize = 10;
-        let timeout = null;
+        let isEditing = false;
+        let debounceTimer;
 
-        document.addEventListener('DOMContentLoaded', () => {
-            fetchReviewers();
-            fetchCountries(); // Edit modalı için ülkeleri çekiyoruz
-        });
-
-        // --- FETCH VE FİLTRELEME FONKSİYONLARI ---
-        
-        function resetAndFetch() {
-            currentPage = 1;
-            fetchReviewers();
+        // --- AUTH CONTROL ---
+        function checkAuth() {
+            fetch('/api/check-auth')
+                .then(res => res.json())
+                .then(data => {
+                    const adminElements = document.querySelectorAll('.admin-only');
+                    if (data.is_logged_in) {
+                        adminElements.forEach(el => el.style.display = 'inline-block');
+                        document.getElementById('loginBtn').style.display = 'none';
+                        document.getElementById('logoutBtn').style.display = 'inline-block';
+                    } else {
+                        adminElements.forEach(el => el.style.display = 'none');
+                        document.getElementById('loginBtn').style.display = 'inline-block';
+                        document.getElementById('logoutBtn').style.display = 'none';
+                    }
+                });
         }
 
-        function updateLimit() {
-            pageSize = document.getElementById('limit_select').value;
-            resetAndFetch();
+        function logout() {
+            fetch('/api/logout', { method: 'POST' }).then(() => window.location.reload());
         }
 
-        // Input kutusuna yazarken gecikmeli arama
-        function debounceFetch() {
-            clearTimeout(timeout);
-            timeout = setTimeout(() => {
-                resetAndFetch();
-            }, 500);
-        }
-
-        function changePage(step) {
-            currentPage += step;
-            if (currentPage < 1) currentPage = 1;
-            fetchReviewers();
+        // --- DATA FETCHING ---
+        function fetchCountries() {
+            fetch('/api/countries?size=300')
+                .then(res => res.json())
+                .then(data => {
+                    const select = document.getElementById('form_country');
+                    select.innerHTML = '<option value="">-- Select Country --</option>';
+                    if(data.data){
+                        data.data.forEach(c => {
+                            const opt = document.createElement('option');
+                            opt.value = c.country_id;
+                            opt.textContent = c.country_code;
+                            select.appendChild(opt);
+                        });
+                    }
+                });
         }
 
         function fetchReviewers() {
             const id = document.getElementById('id_search').value;
             const gender = document.getElementById('gender_select').value;
-            const education = document.getElementById('education_select').value;
-            const sortBy = document.querySelector('input[name="sort_by"]:checked').value;
+            const edu = document.getElementById('education_select').value;
             
-            const url = `http://127.0.0.1:5000/api/reviewers?id=${id}&gender=${gender}&education=${education}&sort=${sortBy}&page=${currentPage}&size=${pageSize}`;
+            let url = `/api/reviewers?page=${currentPage}&gender=${gender}&education=${edu}&id=${id}`;
             
             fetch(url)
-                .then(response => {
-                    if (!response.ok) throw new Error('Network response was not ok');
-                    return response.json();
-                })
-                .then(responseObj => {
-                    // Backend'den gelen veri yapısı kontrolü
-                    const reviewers = responseObj.data ? responseObj.data : responseObj;
-                    const totalRecords = responseObj.total || 0;
+                .then(res => res.json())
+                .then(data => {
+                    renderTable(data.data);
                     
-                    renderTable(reviewers);
-                    updatePaginationControls(totalRecords);
+                    const totalPages = Math.ceil(data.total / 10) || 1;
+                    document.getElementById('pageIndicator').innerText = `Page ${currentPage} / ${totalPages}`;
+                    document.getElementById('btnPrev').disabled = currentPage <= 1;
+                    document.getElementById('btnNext').disabled = currentPage >= totalPages;
                 })
-                .catch(error => {
-                    console.error('Data fetch error:', error);
-                    document.getElementById('reviewer_table').querySelector('tbody').innerHTML = 
-                        '<tr><td colspan="6" style="text-align:center;">Data could not be loaded. API error.</td></tr>';
-                });
+                .catch(err => console.error(err));
         }
 
         function renderTable(reviewers) {
-            const tbody = document.getElementById('reviewer_table').querySelector('tbody');
+            const tbody = document.querySelector('#reviewer_table tbody');
             tbody.innerHTML = ''; 
 
             if (!reviewers || reviewers.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No records found matching the filters.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No records found.</td></tr>';
                 return;
             }
 
             reviewers.forEach(rev => {
-                const row = tbody.insertRow();
+                const tr = document.createElement('tr');
+                const bDate = rev.reviewer_birthdate ? new Date(rev.reviewer_birthdate).toISOString().split('T')[0] : '-';
                 
-                // Tarih formatlama
-                let bDate = rev.reviewer_birthdate ? rev.reviewer_birthdate.split(' ')[0] : '-';
-
-                row.insertCell().textContent = rev.reviewer_id;
-                // Eğer country_name geliyorsa onu, yoksa kodu, yoksa ID'yi göster
-                row.insertCell().textContent = rev.country_name || rev.country_code || rev.country_id || "-"; 
-                row.insertCell().textContent = bDate;
-                row.insertCell().textContent = rev.gender;
-                row.insertCell().textContent = rev.education_level;
-                
-                const actionCell = row.insertCell();
-                // Link yerine Modern butonlar
-                actionCell.innerHTML = `
-                    <button class="btn btn-edit" onclick="openEditModal(${rev.reviewer_id})">Edit</button>
-                    <button class="btn btn-delete" onclick="deleteReviewer(${rev.reviewer_id})">Delete</button>
+                tr.innerHTML = `
+                    <td>${rev.reviewer_id}</td>
+                    <td>${rev.country_code || '-'}</td>
+                    <td>${bDate}</td>
+                    <td>${rev.gender}</td>
+                    <td>${rev.education_level}</td>
+                    <td>
+                        <button class="btn btn-info" onclick="openDetails(${rev.reviewer_id})">Details</button>
+                        <button class="btn btn-edit admin-only" onclick="openEdit(${rev.reviewer_id})">Edit</button>
+                        <button class="btn btn-delete admin-only" onclick="deleteReviewer(${rev.reviewer_id})">Delete</button>
+                    </td>
                 `;
+                tbody.appendChild(tr);
+            });
+            checkAuth();
+        }
+
+        // --- CUD OPERATIONS ---
+        function saveReviewer() {
+            const id = document.getElementById('rev_id').value;
+            const body = {
+                country_id: document.getElementById('form_country').value,
+                reviewer_birthdate: document.getElementById('form_birthdate').value,
+                gender: document.getElementById('form_gender').value,
+                education_level: document.getElementById('form_education').value
+            };
+
+            const url = isEditing ? `/api/reviewers/${id}` : '/api/reviewers';
+            const method = isEditing ? 'PUT' : 'POST';
+
+            fetch(url, {
+                method: method,
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(body)
+            }).then(res => res.json()).then(res => {
+                if(res.error) alert(res.error);
+                else {
+                    closeModal('formModal');
+                    fetchReviewers();
+                }
             });
         }
 
-        function updatePaginationControls(totalRecords) {
-            const totalPages = Math.ceil(totalRecords / pageSize) || 1;
-            document.getElementById('pageIndicator').textContent = `Page ${currentPage} / ${totalPages}`;
-            document.getElementById('btnPrev').disabled = (currentPage <= 1);
-            document.getElementById('btnNext').disabled = (currentPage >= totalPages);
-        }
-
-        // --- EDIT VE DELETE FONKSİYONLARI (ŞABLONA UYMAK İÇİN EKLENDİ) ---
-        
-        function fetchCountries() {
-            fetch('http://127.0.0.1:5000/api/countries')
-                .then(res => res.json())
-                .then(data => {
-                    const select = document.getElementById('edit_country');
-                    select.innerHTML = '<option value="">Select Country</option>';
-                    const list = data.data ? data.data : data;
-                    list.forEach(c => {
-                        const opt = document.createElement('option');
-                        opt.value = c.country_id;
-                        opt.textContent = c.country_code || c.country_name;
-                        select.appendChild(opt);
-                    });
-                })
-                .catch(err => console.error("Error fetching countries:", err));
-        }
-
-        function openEditModal(id) {
-            fetch(`http://127.0.0.1:5000/api/reviewers/${id}`)
-                .then(res => res.json())
-                .then(data => {
-                    if(data.error) { alert(data.error); return; }
-
-                    document.getElementById('edit_reviewer_id').value = data.reviewer_id;
-                    document.getElementById('edit_country').value = data.country_id;
-                    document.getElementById('edit_gender').value = data.gender;
-                    document.getElementById('edit_education').value = data.education_level;
-
-                    if(data.reviewer_birthdate) {
-                        document.getElementById('edit_birthdate').value = data.reviewer_birthdate.split('T')[0].split(' ')[0];
-                    } else {
-                        document.getElementById('edit_birthdate').value = '';
-                    }
-
-                    document.getElementById('editModal').style.display = "block";
-                })
-                .catch(err => console.error(err));
-        }
-
-        function saveReviewer() {
-            const id = document.getElementById('edit_reviewer_id').value;
-            const updateData = {
-                country_id: document.getElementById('edit_country').value,
-                reviewer_birthdate: document.getElementById('edit_birthdate').value,
-                gender: document.getElementById('edit_gender').value,
-                education_level: document.getElementById('edit_education').value
-            };
-
-            fetch(`http://127.0.0.1:5000/api/reviewers/${id}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(updateData)
-            })
-            .then(res => res.json())
-            .then(result => {
-                if(result.error) alert("Error: " + result.error);
-                else {
-                    alert("Updated successfully!");
-                    closeEditModal();
-                    fetchReviewers();
-                }
-            })
-            .catch(err => console.error(err));
-        }
-
         function deleteReviewer(id) {
-            if(!confirm("Are you sure you want to delete this reviewer?")) return;
-
-            fetch(`http://127.0.0.1:5000/api/reviewers/${id}`, { method: 'DELETE' })
-                .then(res => res.json())
-                .then(result => {
-                    if(result.error) alert("Error: " + result.error);
-                    else {
-                        alert("Reviewer deleted.");
-                        fetchReviewers();
-                    }
-                })
-                .catch(err => console.error(err));
+            if(!confirm("Delete this reviewer?")) return;
+            fetch(`/api/reviewers/${id}`, { method: 'DELETE' })
+            .then(res => res.json())
+            .then(() => fetchReviewers());
         }
 
-        function closeEditModal() {
-            document.getElementById('editModal').style.display = "none";
+        // --- DETAILS FUNCTION (NEW) ---
+        function openDetails(id) {
+            fetch(`/api/reviewers/${id}`)
+            .then(res => res.json())
+            .then(data => {
+                if(data.error) { alert(data.error); return; }
+                
+                let filmsHtml = '<ul class="film-list-ul">';
+                if(data.films && data.films.length > 0) {
+                    data.films.forEach(f => {
+                        filmsHtml += `<li><strong>${f.title}</strong> (${f.year}) - ⭐ ${f.imdb_rating}</li>`;
+                    });
+                } else {
+                    filmsHtml += '<li>No reviews found.</li>';
+                }
+                filmsHtml += '</ul>';
+
+                const bDate = data.reviewer_birthdate ? new Date(data.reviewer_birthdate).toISOString().split('T')[0] : '-';
+
+                document.getElementById('detailsContent').innerHTML = `
+                    <p><strong>ID:</strong> ${data.reviewer_id}</p>
+                    <p><strong>Country:</strong> ${data.country_code || '-'}</p>
+                    <p><strong>Birthdate:</strong> ${bDate}</p>
+                    <p><strong>Gender:</strong> ${data.gender}</p>
+                    <p><strong>Education:</strong> ${data.education_level}</p>
+                    <hr>
+                    <h4>Reviewed Movies (Last 10)</h4>
+                    ${filmsHtml}
+                `;
+                document.getElementById('detailsModal').style.display = "block";
+            });
         }
 
-        // Modal dışına tıklayınca kapatma
-        window.onclick = function(event) {
-            if (event.target == document.getElementById('editModal')) closeEditModal();
+        // --- MODAL & HELPERS ---
+        function openAddModal() {
+            isEditing = false;
+            document.getElementById('modalTitle').innerText = "Add Reviewer";
+            document.getElementById('form_country').value = "";
+            document.getElementById('form_birthdate').value = "";
+            document.getElementById('formModal').style.display = "block";
         }
 
+        function openEdit(id) {
+            fetch(`/api/reviewers/${id}`).then(res => res.json()).then(data => {
+                isEditing = true;
+                document.getElementById('modalTitle').innerText = "Edit Reviewer";
+                document.getElementById('rev_id').value = data.reviewer_id;
+                document.getElementById('form_country').value = data.country_id;
+                document.getElementById('form_gender').value = data.gender;
+                document.getElementById('form_education').value = data.education_level;
+                
+                if(data.reviewer_birthdate) {
+                    document.getElementById('form_birthdate').value = new Date(data.reviewer_birthdate).toISOString().split('T')[0];
+                }
+                document.getElementById('formModal').style.display = "block";
+            });
+        }
+
+        function closeModal(modalId) { document.getElementById(modalId).style.display = "none"; }
+        function debounceFetch() { clearTimeout(debounceTimer); debounceTimer = setTimeout(fetchReviewers, 400); }
+        function changePage(delta) { currentPage += delta; fetchReviewers(); }
+        
+        window.onclick = function(e) { 
+            if (e.target.className === 'modal') e.target.style.display='none'; 
+        }
+
+        // Init
+        window.onload = function() {
+            fetchReviewers();
+            fetchCountries();
+        };
     </script>
-
 </body>
 </html>

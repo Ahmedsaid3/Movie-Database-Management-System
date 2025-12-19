@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Favorites</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; padding: 20px; background-color: #f4f6f9; color: #333; }
+        .navbar { background-color: #34495e; overflow: hidden; border-radius: 8px; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .navbar a { float: left; display: block; color: #ecf0f1; text-align: center; padding: 14px 20px; text-decoration: none; font-weight: 600; }
+        .navbar a:hover { background-color: #2c3e50; color: #3498db; }
+        .navbar a.active { background-color: #f1c40f; color: #333; }
+
+        .fav-container { max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #e74c3c; }
+        
+        .fav-list { list-style: none; padding: 0; }
+        .fav-item { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding: 15px 0; }
+        .fav-info h3 { margin: 0 0 5px; color: #2c3e50; }
+        .fav-info span { font-size: 0.9em; color: #7f8c8d; }
+        
+        .btn-remove { background: #e74c3c; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; transition: 0.3s; }
+        .btn-remove:hover { background: #c0392b; }
+        
+        .empty-msg { text-align: center; color: #7f8c8d; margin-top: 30px; font-style: italic; }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <a href="/">🏠 Dashboard</a>
+        <a href="/films">Movies</a>
+        <a href="/actors">Actors</a>
+        <a href="/directors">Directors</a>
+        <a href="/countries">Countries</a>
+        <a href="/reviewers">Reviewers</a>
+        <a href="/favorites" class="active" style="color: #f1c40f;">★ Favorites</a> <div style="float: right;">
+            <a href="/login" id="loginBtn">Login</a>
+            <a href="#" id="logoutBtn" style="display:none;" onclick="logout()">Logout</a>
+        </div>
+    </div>
+
+    <div class="fav-container">
+        <h1>❤️ My Favorite Movies</h1>
+        <ul id="favList" class="fav-list">
+            </ul>
+        <div id="emptyMsg" class="empty-msg" style="display:none;">You haven't liked any movies yet.</div>
+    </div>
+
+    <script>
+        function loadFavorites() {
+            fetch('/api/favorites')
+                .then(res => res.json())
+                .then(data => {
+                    const list = document.getElementById('favList');
+                    const emptyMsg = document.getElementById('emptyMsg');
+                    list.innerHTML = '';
+
+                    if (!data.data || data.data.length === 0) {
+                        emptyMsg.style.display = 'block';
+                        return;
+                    }
+                    
+                    emptyMsg.style.display = 'none';
+                    data.data.forEach(f => {
+                        const li = document.createElement('li');
+                        li.className = 'fav-item';
+                        li.innerHTML = `
+                            <div class="fav-info">
+                                <h3>${f.title} (${f.year})</h3>
+                                <span>⭐ ${f.imdb_rating} | Added on: ${f.added_at.split(' ')[0]}</span>
+                            </div>
+                            <button class="btn-remove" onclick="removeFavorite(${f.film_id})">Remove 💔</button>
+                        `;
+                        list.appendChild(li);
+                    });
+                })
+                .catch(err => {
+                    // If 401 Unauthorized, redirect to login
+                    window.location.href = '/login';
+                });
+        }
+
+        function removeFavorite(filmId) {
+            fetch('/api/favorites/toggle', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ film_id: filmId })
+            }).then(() => loadFavorites());
+        }
+
+        window.onload = loadFavorites;
+    </script>
+</body>
+</html>
