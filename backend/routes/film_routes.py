@@ -98,6 +98,19 @@ def get_film_details(film_id):
             actors = cursor.fetchall()
             film['actors'] = [a['actor_name'] for a in actors]
 
+            # 3. Reviewers (Eleştirmenler) - EKLENECEK KISIM
+            rev_query = """
+                SELECT r.reviewer_id
+                FROM Reviewer r
+                JOIN Film_Reviewer fr ON r.reviewer_id = fr.reviewer_id
+                WHERE fr.film_id = %s
+            """
+            cursor.execute(rev_query, (film_id,))
+            reviewers = cursor.fetchall()
+            
+            # Listeyi oluştur ve filme ekle
+            film['reviewers'] = [r['reviewer_id'] for r in reviewers]
+
             return jsonify(film)
 
     except Exception as e:
@@ -173,6 +186,16 @@ def update_film(film_id):
     country_id = data.get('country_id')
 
     try:
+        # 1. Validation (Boş Veri Kontrolü)
+        title = data.get('title')
+        year = data.get('year')
+        
+        if not title or title.strip() == "":
+            return jsonify({"error": "Film Title cannot be empty!"}), 400
+        if not year:
+            return jsonify({"error": "Year cannot be empty!"}), 400
+        
+
         with get_db_connection() as conn:
             cursor = conn.cursor()
             

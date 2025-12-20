@@ -13,9 +13,75 @@
         .navbar a:hover { background-color: #2c3e50; color: #3498db; }
         .navbar a.active { background-color: #2980b9; color: white; }
 
-        /* Filter Panel */
-        .filter-panel { background-color: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
-        input, select { padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+        /* --- YENİ FILTER PANEL TASARIMI (Screenshot Uyumlu) --- */
+        .filter-container {
+            background-color: #fff;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: flex-end; /* Alt taraftan hizala */
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .filter-label {
+            font-weight: 700;
+            font-size: 0.9em;
+            color: #444;
+        }
+
+        .filter-input {
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+            min-width: 150px;
+        }
+        
+        .filter-select {
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background-color: white;
+            font-size: 14px;
+        }
+
+        /* Radyo Butonları Grubu */
+        .radio-group {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            height: 35px; /* Inputlarla aynı hizaya gelmesi için */
+        }
+        
+        .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.95em;
+            cursor: pointer;
+        }
+
+        /* Dikey Ayıraç Çizgi */
+        .vertical-separator {
+            width: 1px;
+            height: 40px;
+            background-color: #ddd;
+            margin: 0 10px;
+        }
+
+        /* Rows (En Sağa Yasla) */
+        .rows-group {
+            margin-left: auto;
+        }
 
         /* Table */
         .film-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
@@ -30,25 +96,24 @@
         .btn-delete { background-color: #e74c3c; color: white; }
         .btn-info { background-color: #3498db; color: white; }
         
-        /* FAVORITE HEART BUTTON */
+        /* Pagination */
+        .pagination-container { margin-top: 20px; display: flex; justify-content: center; align-items: center; gap: 15px; }
+        .pagination-container span { font-weight: bold; color: #555; background: #fff; padding: 6px 12px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .pagination-container button:disabled { background-color: #ccc; cursor: not-allowed; opacity: 0.7; }
+
+        /* Auth Visibility & Modal */
+        .admin-only, .logged-in-only { display: none; }
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5); }
+        .modal-content { background-color: #fff; margin: 5% auto; padding: 25px; border-radius: 8px; width: 60%; box-shadow: 0 5px 15px rgba(0,0,0,0.3); position: relative; }
+        .close { position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer; color: #aaa; }
+        .form-row { display: flex; gap: 10px; margin-bottom: 10px; }
+        .form-row input, .form-row select { flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 4px;}
+        .tag { background: #eee; padding: 2px 6px; border-radius: 4px; font-size: 0.9em; margin-right: 5px; border: 1px solid #ddd; }
+        
+        /* Kalp Butonu */
         .btn-fav { background: transparent; border: 1px solid #ccc; color: #ccc; font-size: 1.2em; transition: 0.3s; }
         .btn-fav:hover { transform: scale(1.1); border-color: #e74c3c; }
         .btn-fav.active { color: #e74c3c; border-color: #e74c3c; } 
-
-        /* Auth Visibility Controls */
-        .admin-only { display: none; }      /* Edit/Delete butonları için */
-        .logged-in-only { display: none; }  /* Favori linki ve Kalp butonu için */
-
-        /* Modal */
-        .modal { display: none; position: fixed; z-index: 10; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5); }
-        .modal-content { background-color: #fff; margin: 10% auto; padding: 25px; border-radius: 8px; width: 50%; box-shadow: 0 5px 15px rgba(0,0,0,0.3); position: relative; }
-        .close { position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer; color: #aaa; }
-        .form-row { display: flex; gap: 10px; margin-bottom: 10px; }
-        .form-row input, .form-row select { flex: 1; }
-        
-        .detail-item { margin-bottom: 10px; font-size: 1.05em; }
-        .detail-label { font-weight: bold; color: #555; }
-        .tag { background: #eee; padding: 2px 6px; border-radius: 4px; font-size: 0.9em; margin-right: 5px; }
     </style>
 </head>
 <body>
@@ -72,18 +137,64 @@
         <button class="btn-success admin-only" onclick="openAddModal()">+ Add New Movie</button>
     </div>
 
-    <div class="filter-panel">
-        <input type="text" id="search_title" placeholder="Search by Title..." oninput="debounceSearch()">
-        <input type="number" id="search_year" placeholder="Year" style="width: 80px;" onchange="fetchFilms()">
-        <select id="sort_by" onchange="fetchFilms()">
-            <option value="imdb_rating">Sort by Rating</option>
-            <option value="year">Sort by Year</option>
-            <option value="profit">Sort by Profit</option>
-        </select>
-        <select id="order_by" onchange="fetchFilms()">
-            <option value="DESC">High to Low</option>
-            <option value="ASC">Low to High</option>
-        </select>
+    <div class="filter-container" id="filterPanel">
+        
+        <div class="filter-group">
+            <span class="filter-label">Search Name:</span>
+            <input type="text" id="search_title" class="filter-input" placeholder="e.g. Inception" oninput="currentPage=1; debounceSearch()">
+        </div>
+
+        <div class="filter-group">
+            <span class="filter-label">Year Range:</span>
+            <select id="search_year" class="filter-select" onchange="currentPage=1; fetchFilms()" style="min-width: 100px;">
+                <option value="">All Years</option>
+                <option value="2010">2010</option>
+                <option value="2011">2011</option>
+                <option value="2012">2012</option>
+                <option value="2013">2013</option>
+                <option value="2014">2014</option>
+                <option value="2015">2015</option>
+                <option value="2016">2016</option>
+            </select>
+        </div>
+
+        <div class="vertical-separator"></div>
+
+        <div class="filter-group">
+            <span class="filter-label">Sort By:</span>
+            <div class="radio-group">
+                <label class="radio-item">
+                    <input type="radio" name="sort_by" value="imdb_rating" checked onchange="currentPage=1; fetchFilms()"> IMDb
+                </label>
+                <label class="radio-item">
+                    <input type="radio" name="sort_by" value="profit" onchange="currentPage=1; fetchFilms()"> Profit
+                </label>
+                <label class="radio-item">
+                    <input type="radio" name="sort_by" value="year" onchange="currentPage=1; fetchFilms()"> Year
+                </label>
+                <label class="radio-item">
+                    <input type="radio" name="sort_by" value="film_id" onchange="currentPage=1; fetchFilms()"> ID
+                </label>
+            </div>
+        </div>
+
+        <div class="filter-group">
+            <span class="filter-label">Order:</span>
+            <select id="order_by" class="filter-select" onchange="currentPage=1; fetchFilms()">
+                <option value="DESC">High to Low</option>
+                <option value="ASC">Low to High</option>
+            </select>
+        </div>
+
+        <div class="filter-group rows-group">
+            <span class="filter-label">Rows:</span>
+            <select id="limit_select" class="filter-select" onchange="currentPage=1; fetchFilms()">
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+            </select>
+        </div>
     </div>
 
     <table class="film-table" id="film_table">
@@ -101,27 +212,31 @@
         <tbody></tbody>
     </table>
 
+    <div class="pagination-container">
+        <button id="prevBtn" class="btn-info" onclick="changePage(-1)" disabled>❮ Previous</button>
+        <span id="pageIndicator">Page 1</span>
+        <button id="nextBtn" class="btn-info" onclick="changePage(1)">Next ❯</button>
+    </div>
+
     <div id="formModal" class="modal">
-        <div class="modal-content">
+        <div class="modal-content" style="width: 40%;">
             <span class="close" onclick="closeFormModal()">&times;</span>
             <h3 id="modalTitle">Add Movie</h3>
             <input type="hidden" id="f_id">
             
             <label>Title:</label>
-            <input type="text" id="f_title" style="width: 100%; margin-bottom: 10px;">
+            <input type="text" id="f_title" style="width: 100%; margin-bottom: 10px; padding: 8px;">
             
             <div class="form-row">
-                <input type="number" id="f_year" placeholder="Year (e.g. 2020)">
-                <input type="number" id="f_rating" placeholder="IMDb Rating (e.g. 8.5)" step="0.1">
+                <input type="number" id="f_year" placeholder="Year">
+                <input type="number" id="f_rating" placeholder="IMDb" step="0.1">
             </div>
-            
             <div class="form-row">
-                <select id="f_director"><option value="">-- Select Director --</option></select>
-                <select id="f_country"><option value="">-- Select Country --</option></select>
+                <select id="f_director"><option value="">-- Director --</option></select>
+                <select id="f_country"><option value="">-- Country --</option></select>
             </div>
-
             <div class="form-row">
-                <input type="number" id="f_runtime" placeholder="Runtime (mins)">
+                <input type="number" id="f_runtime" placeholder="Runtime (min)">
                 <input type="number" id="f_budget" placeholder="Budget ($)">
                 <input type="number" id="f_gross" placeholder="Gross ($)">
             </div>
@@ -133,38 +248,54 @@
     <div id="detailsModal" class="modal">
         <div class="modal-content">
             <span class="close" onclick="closeDetailsModal()">&times;</span>
-            <h3 style="border-bottom: 2px solid #3498db; padding-bottom: 10px;">Movie Details</h3>
-            <div id="detailsContent"></div>
+            <h2 id="d_title" style="border-bottom: 2px solid #3498db; padding-bottom: 10px; margin-top: 0;">Movie Details</h2>
+            
+            <div style="display: flex; gap: 20px;">
+                <div style="flex: 1;">
+                    <p><strong>Director:</strong> <span id="d_director"></span></p>
+                    <p><strong>Country:</strong> <span id="d_country"></span></p>
+                    <p><strong>Year:</strong> <span id="d_year"></span></p>
+                    <p><strong>IMDb:</strong> ⭐ <span id="d_imdb"></span></p>
+                    <hr>
+                    <h4>Cast:</h4>
+                    <div id="d_actors"></div>
+                    <br>
+                    <h4>Reviewers:</h4>
+                    <div id="d_reviewers"></div>
+                </div>
+                <div style="flex: 1; background: #f9f9f9; padding: 15px; border-radius: 8px;">
+                    <h4 style="margin-top: 0;">Stats & Financials</h4>
+                    <p><strong>Runtime:</strong> <span id="d_runtime"></span> min</p>
+                    <p><strong>Budget:</strong> $<span id="d_budget"></span></p>
+                    <p><strong>Gross:</strong> $<span id="d_gross"></span></p>
+                    <p><strong>Profit:</strong> <span id="d_profit" style="font-weight: bold;"></span></p>
+                </div>
+            </div>
         </div>
     </div>
 
     <script>
         let isEditing = false;
         let debounceTimer;
-        let userFavorites = new Set(); 
+        let userFavorites = new Set();
+        let currentPage = 1;
 
-        // --- AUTH CONTROL ---
+        // AUTH CONTROL
         function checkAuth() {
             fetch('/api/check-auth')
                 .then(res => res.json())
                 .then(data => {
                     const adminElements = document.querySelectorAll('.admin-only');
-                    const userElements = document.querySelectorAll('.logged-in-only'); // Yeni Sınıf
-
+                    const userElements = document.querySelectorAll('.logged-in-only');
                     if (data.is_logged_in) {
-                        // Giriş yapmışsa hepsini göster
                         adminElements.forEach(el => el.style.display = 'inline-block');
                         userElements.forEach(el => el.style.display = 'inline-block');
-                        
                         document.getElementById('loginBtn').style.display = 'none';
                         document.getElementById('logoutBtn').style.display = 'inline-block';
-                        
                         fetchUserFavorites(); 
                     } else {
-                        // Giriş yapmamışsa gizle
                         adminElements.forEach(el => el.style.display = 'none');
                         userElements.forEach(el => el.style.display = 'none');
-                        
                         document.getElementById('loginBtn').style.display = 'inline-block';
                         document.getElementById('logoutBtn').style.display = 'none';
                     }
@@ -172,43 +303,74 @@
         }
 
         function fetchUserFavorites() {
-            fetch('/api/favorites')
-                .then(res => res.json())
-                .then(data => {
-                    if(data.data) {
-                        userFavorites = new Set(data.data.map(f => f.film_id));
-                        updateHeartIcons(); 
-                    }
-                });
+            fetch('/api/favorites').then(res => res.json()).then(data => {
+                if(data.data) {
+                    userFavorites = new Set(data.data.map(f => f.film_id));
+                    updateHeartIcons(); 
+                }
+            });
         }
 
-        function logout() {
-            fetch('/api/logout', { method: 'POST' }).then(() => window.location.reload());
-        }
+        function logout() { fetch('/api/logout', { method: 'POST' }).then(() => window.location.reload()); }
 
-        // --- CRUD OPERATIONS ---
+        // --- FETCH FILMS (Güncellendi) ---
         function fetchFilms() {
             const title = document.getElementById('search_title').value;
             const year = document.getElementById('search_year').value;
-            const sort = document.getElementById('sort_by').value;
+            
+            // Radio button değerini al
+            const sortElement = document.querySelector('input[name="sort_by"]:checked');
+            const sort = sortElement ? sortElement.value : 'imdb_rating'; // Varsayılan IMDb
+            
+            // // Sıralama yönünü belirle (IMDb ve Profit için DESC, diğerleri ASC olsun)
+            // let order = 'ASC';
+            // if (sort === 'imdb_rating' || sort === 'profit' || sort === 'year') {
+            //     order = 'DESC'; // Yüksekten düşüğe
+            // }
+
             const order = document.getElementById('order_by').value;
 
-            let url = `/api/films?title=${title}&year=${year}&sort=${sort}&order=${order}`;
+            const limit = document.getElementById('limit_select').value;
+
+            let url = `/api/films?title=${title}&year=${year}&sort=${sort}&order=${order}&size=${limit}&page=${currentPage}`;
 
             fetch(url)
                 .then(res => res.json())
-                .then(data => renderTable(data.data))
+                .then(data => {
+                    renderTable(data.data);
+                    updatePaginationUI(data.data.length, parseInt(limit));
+                })
                 .catch(err => console.error(err));
+        }
+
+        // --- SCROLL FIX & PAGINATION ---
+        function changePage(direction) {
+            currentPage += direction;
+            fetchFilms();
+            
+            // Scroll Fix: Tablonun başına yumuşakça kaydır
+            setTimeout(() => {
+                document.getElementById('filterPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+
+        function updatePaginationUI(fetchedCount, limit) {
+            document.getElementById('pageIndicator').textContent = `Page ${currentPage}`;
+            document.getElementById('prevBtn').disabled = (currentPage === 1);
+            document.getElementById('nextBtn').disabled = (fetchedCount < limit);
         }
 
         function renderTable(films) {
             const tbody = document.querySelector("#film_table tbody");
             tbody.innerHTML = "";
-            if (!films || films.length === 0) { tbody.innerHTML = "<tr><td colspan='7' style='text-align:center;'>No movies found.</td></tr>"; return; }
+            if (!films || films.length === 0) { 
+                tbody.innerHTML = "<tr><td colspan='7' style='text-align:center; padding: 20px;'>No movies found.</td></tr>"; 
+                return; 
+            }
 
             films.forEach(f => {
                 const tr = document.createElement("tr");
-                const profitColor = (f.profit > 0) ? 'green' : 'red';
+                const profitColor = (f.profit > 0) ? 'green' : (f.profit < 0 ? 'red' : 'gray');
                 const isFav = userFavorites.has(f.film_id) ? 'active' : '';
 
                 tr.innerHTML = `
@@ -227,21 +389,17 @@
                 `;
                 tbody.appendChild(tr);
             });
-            
-            // Tablo yeniden çizilince auth kontrolünü tekrar çalıştır ki butonlar gizlensin/açılsın
             checkAuth();
         }
 
+        // --- FAVORITES & ACTIONS ---
         function updateHeartIcons() {
             const buttons = document.querySelectorAll('.btn-fav');
             buttons.forEach(btn => {
                 const onclickAttr = btn.getAttribute('onclick'); 
                 const filmId = parseInt(onclickAttr.split(',')[1].replace(')', ''));
-                if (userFavorites.has(filmId)) {
-                    btn.classList.add('active');
-                } else {
-                    btn.classList.remove('active');
-                }
+                if (userFavorites.has(filmId)) btn.classList.add('active');
+                else btn.classList.remove('active');
             });
         }
 
@@ -253,18 +411,9 @@
             })
             .then(res => res.json())
             .then(data => {
-                if(data.error) {
-                    alert("Please login to add favorites!");
-                    return;
-                }
-                
-                if (data.action === 'added') {
-                    btn.classList.add('active');
-                    userFavorites.add(filmId);
-                } else {
-                    btn.classList.remove('active');
-                    userFavorites.delete(filmId);
-                }
+                if(data.error) { alert("Please login!"); return; }
+                if (data.action === 'added') { btn.classList.add('active'); userFavorites.add(filmId); } 
+                else { btn.classList.remove('active'); userFavorites.delete(filmId); }
             });
         }
 
@@ -280,34 +429,23 @@
                 budget: document.getElementById('f_budget').value,
                 gross: document.getElementById('f_gross').value
             };
-
             const url = isEditing ? `/api/films/${id}` : '/api/films';
             const method = isEditing ? 'PUT' : 'POST';
 
-            fetch(url, {
-                method: method,
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(body)
-            }).then(res => res.json()).then(data => {
+            fetch(url, { method: method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+            .then(res => res.json()).then(data => {
                 if(data.error) alert(data.error);
-                else {
-                    closeFormModal();
-                    fetchFilms();
-                }
+                else { closeFormModal(); fetchFilms(); }
             });
         }
 
         function deleteFilm(id) {
             if(!confirm("Are you sure?")) return;
-            fetch(`/api/films/${id}`, { method: 'DELETE' })
-            .then(res => res.json())
-            .then(data => {
-                if(data.error) alert(data.error);
-                else fetchFilms();
+            fetch(`/api/films/${id}`, { method: 'DELETE' }).then(res => res.json()).then(data => {
+                if(data.error) alert(data.error); else fetchFilms();
             });
         }
 
-        // --- DROPDOWNS & DETAILS ---
         function fetchDropdownData() {
             fetch('/api/directors?size=1000').then(r=>r.json()).then(d=>{
                 const sel = document.getElementById('f_director');
@@ -319,16 +457,38 @@
             });
         }
 
+        // --- DETAILS ---
         function openDetails(id) {
             fetch(`/api/films/${id}`).then(res => res.json()).then(data => {
                 if(data.error) { alert(data.error); return; }
-                const actors = data.actors ? data.actors.map(a => `<span class="tag">${a}</span>`).join('') : '';
-                document.getElementById('detailsContent').innerHTML = `
-                    <p><strong>Title:</strong> ${data.title} (${data.year})</p>
-                    <p><strong>Director:</strong> ${data.director_name || '-'}</p>
-                    <p><strong>Country:</strong> ${data.country_code || '-'}</p>
-                    <hr><p><strong>Cast:</strong> ${actors}</p>
-                `;
+
+                document.getElementById('d_title').textContent = `${data.title} (${data.year})`;
+                document.getElementById('d_director').textContent = data.director_name || '-';
+                document.getElementById('d_country').textContent = data.country_code || '-';
+                document.getElementById('d_year').textContent = data.year;
+                document.getElementById('d_imdb').textContent = data.imdb_rating;
+                
+                document.getElementById('d_runtime').textContent = data.runtime || '0';
+                document.getElementById('d_budget').textContent = data.budget ? data.budget.toLocaleString() : '0';
+                document.getElementById('d_gross').textContent = data.gross ? data.gross.toLocaleString() : '0';
+                
+                const profitSpan = document.getElementById('d_profit');
+                const profitVal = data.profit || 0;
+                profitSpan.textContent = '$' + profitVal.toLocaleString();
+                profitSpan.style.color = profitVal < 0 ? 'red' : 'green';
+
+                const actorsDiv = document.getElementById('d_actors');
+                actorsDiv.innerHTML = data.actors ? data.actors.map(a => `<span class="tag">${a}</span>`).join('') : 'No actors listed.';
+
+                // REVIEWERS CHECK
+                const reviewersDiv = document.getElementById('d_reviewers');
+                if (data.reviewers && data.reviewers.length > 0) {
+                    reviewersDiv.innerHTML = data.reviewers.map(r => `<span class="tag" style="background:#e0f7fa;">${r}</span>`).join('');
+                } else {
+                    // Backend veri göndermiyorsa veya liste boşsa:
+                    reviewersDiv.innerHTML = '<span style="color:#999;">No reviews found (or backend update needed).</span>';
+                }
+
                 document.getElementById('detailsModal').style.display = 'block';
             });
         }
@@ -339,9 +499,11 @@
             document.getElementById('f_title').value = ''; 
             document.getElementById('formModal').style.display = 'block';
         }
+
         function openEdit(id) {
             fetch(`/api/films/${id}`).then(r=>r.json()).then(d=>{
                 isEditing=true; 
+                document.getElementById('modalTitle').innerText = "Edit Movie";
                 document.getElementById('f_id').value=id; 
                 document.getElementById('f_title').value=d.title;
                 document.getElementById('f_year').value=d.year;
@@ -354,6 +516,7 @@
                 document.getElementById('formModal').style.display='block';
             });
         }
+
         function closeFormModal() { document.getElementById('formModal').style.display = 'none'; }
         function closeDetailsModal() { document.getElementById('detailsModal').style.display = 'none'; }
         function debounceSearch() { clearTimeout(debounceTimer); debounceTimer = setTimeout(fetchFilms, 400); }
