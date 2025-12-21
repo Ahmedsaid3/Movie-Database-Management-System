@@ -107,7 +107,8 @@ def get_advanced_analytics():
                     r.education_level, 
                     c.country_code, 
                     COUNT(fr.film_id) as reviews_given,
-                    ROUND(AVG(f.imdb_rating), 1) as avg_score_given
+                    ROUND(AVG(f.imdb_rating), 1) as avg_score_given,
+                    (SELECT COUNT(*) FROM Film WHERE imdb_rating > 8) as high_rated_films
                 FROM Reviewer r
                 JOIN film_reviewer fr ON r.reviewer_id = fr.reviewer_id
                 JOIN Film f ON fr.film_id = f.film_id
