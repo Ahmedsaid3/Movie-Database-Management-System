@@ -120,6 +120,7 @@ def get_advanced_analytics():
 
             # 5. FILM (BIG CAST ANALYSIS) - YENİ VE GARANTİ OLAN
             # Tables: Film + Director + Country + film_actor (Count)
+            # "Sadece bütçesi ortalamanın üzerinde olan ve kadrosu en kalabalık filmleri getir."
             cursor.execute("""
                 SELECT 
                     f.title,
@@ -131,6 +132,7 @@ def get_advanced_analytics():
                 JOIN Director d ON f.director_id = d.director_id
                 JOIN Country c ON f.country_id = c.country_id
                 LEFT JOIN film_actor fa ON f.film_id = fa.film_id
+                WHERE f.budget > (SELECT AVG(budget) FROM Film)
                 GROUP BY f.film_id, f.title, d.director_name, c.country_code
                 ORDER BY cast_size DESC, f.imdb_rating DESC
                 LIMIT 5
