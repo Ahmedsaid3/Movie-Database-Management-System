@@ -136,7 +136,8 @@ def create_film():
     # HATA ÖNLEYİCİ: Eğer ID seçilmemişse varsayılan 1 (Genelde USA) atayalım ki veritabanı patlamasın.
     # Ama ideali frontend'den zorunlu seçtirmektir.
     if not director_id: return jsonify({"error": "Director is required"}), 400
-    if not country_id: country_id = 1 
+    if not country_id: return jsonify({"error": "Country is required! Please select a country."}), 400
+
 
     try:
         with get_db_connection() as conn:
