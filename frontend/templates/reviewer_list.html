@@ -92,6 +92,14 @@
                 <option value="PhD">PhD</option>
             </select>
         </div>
+<div class="filter-group" style="margin-left: auto;">
+    <label>Rows:</label>
+    <select id="size_select" onchange="currentPage=1; fetchReviewers()">
+        <option value="10">10</option>
+        <option value="25">25</option>
+        <option value="50">50</option>
+    </select>
+</div>
     </div>
 
     <table id="reviewer_table" class="reviewer-table">
@@ -218,14 +226,20 @@
             const gender = document.getElementById('gender_select').value;
             const edu = document.getElementById('education_select').value;
             
-            let url = `/api/reviewers?page=${currentPage}&gender=${gender}&education=${edu}&id=${id}`;
+            // YENİ: Seçilen satır sayısını al
+            const size = document.getElementById('size_select').value; 
+            
+            // URL'e &size parametresini ekle
+            let url = `/api/reviewers?page=${currentPage}&size=${size}&gender=${gender}&education=${edu}&id=${id}`;
             
             fetch(url)
                 .then(res => res.json())
                 .then(data => {
                     renderTable(data.data);
                     
-                    const totalPages = Math.ceil(data.total / 10) || 1;
+                    // YENİ: Sayfalama hesaplamasında 'size' kullan
+                    const totalPages = Math.ceil(data.total / size) || 1;
+                    
                     document.getElementById('pageIndicator').innerText = `Page ${currentPage} / ${totalPages}`;
                     document.getElementById('btnPrev').disabled = currentPage <= 1;
                     document.getElementById('btnNext').disabled = currentPage >= totalPages;
