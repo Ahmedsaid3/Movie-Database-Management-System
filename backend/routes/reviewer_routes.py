@@ -113,10 +113,17 @@ def get_reviewer_by_id(reviewer_id):
 def create_reviewer():
     data = request.get_json()
     country_id = data.get('country_id')
+    gender = data.get('gender')
+    education = data.get('education_level')
     
     if not country_id:
         return jsonify({"error": "Country is required"}), 400
-
+    valid_genders = ['Male', 'Female', 'Other'] 
+    if gender and gender not in valid_genders:
+         return jsonify({"error": f"Invalid gender. Allowed: {valid_genders}"}), 400
+    valid_edus = ['High School', 'Bachelor', 'Master', 'PhD', 'None']
+    if education and education not in valid_edus:
+        return jsonify({"error": f"Invalid gender. Allowed: {valid_genders}"}), 400
     try:
         with get_db_connection() as conn:
             cursor = conn.cursor()

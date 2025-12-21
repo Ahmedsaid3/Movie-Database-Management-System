@@ -179,7 +179,6 @@ def create_film():
 # 4. UPDATE — Update Film
 # ---------------------------------------------------------
 @film_bp.route('/films/<int:film_id>', methods=['PUT'])
-# @login_required 
 def update_film(film_id):
     data = request.get_json()
     director_id = data.get('director_id')
