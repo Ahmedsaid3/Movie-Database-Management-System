@@ -141,8 +141,8 @@
                 <h3>🎬 Director Network</h3>
                 <p style="font-size:0.8em; color:#888;">Metrics: Unique actors worked with</p>
                 <table class="mini-table" id="tbl_directors">
-                    <thead><tr><th>Director</th><th>Actors</th><th>Profit</th></tr></thead>
-                    <tbody><tr><td colspan="3">Loading...</td></tr></tbody>
+                    <thead><tr><th>Director</th><th>Films</th><th>Actors</th><th>Profit</th></tr></thead>
+                    <tbody><tr><td colspan="4">Loading...</td></tr></tbody>
                 </table>
             </div>
 
@@ -166,9 +166,9 @@
 
             <div class="analytics-card">
                 <h3>🎥 Largest Movie Casts</h3>
-                <p style="font-size:0.8em; color:#888;">Films with most actors and above average budget</p>
+                <p style="font-size:0.8em; color:#888;">Films with most actors</p>
                 <table class="mini-table" id="tbl_film_cast">
-                    <thead><tr><th>Movie</th><th>Director</th><th>Country</th><th>Cast Size</th><th>Rate</th></tr></thead>
+                    <thead><tr><th>Movie</th><th>Director</th><th>Cast Size</th><th>Rate</th></tr></thead>
                     <tbody><tr><td colspan="4">Loading...</td></tr></tbody>
                 </table>
             </div>
@@ -229,8 +229,11 @@
                             let rowHtml = "<tr>";
                             cols.forEach(key => {
                                 let val = item[key];
-                                if(key === 'avg_budget' || key === 'total_profit') val = '$' + parseInt(val).toLocaleString();
-                                rowHtml += `<td>${val}</td>`;
+                                // Sayısal değerleri formatla
+                                if(key === 'avg_budget' || key === 'total_profit') {
+                                    val = val ? '$' + parseInt(val).toLocaleString() : '$0';
+                                }
+                                rowHtml += `<td>${val || 0}</td>`;
                             });
                             rowHtml += "</tr>";
                             tbody.innerHTML += rowHtml;
@@ -238,13 +241,13 @@
                     };
 
                     renderRows('tbl_countries', data.top_countries, ['country_code', 'total_films', 'director_count', 'avg_rating']);
-                    renderRows('tbl_directors', data.top_directors, ['director_name', 'total_actors_worked_with', 'total_profit']);
+                    
+                    // Director Network: SQL'den gelen movie_count sütununu ekledik
+                    renderRows('tbl_directors', data.top_directors, ['director_name', 'movie_count', 'total_actors_worked_with', 'total_profit']);
+                    
                     renderRows('tbl_actors', data.top_actors, ['actor_name', 'main_country', 'avg_budget']);
                     renderRows('tbl_reviewers', data.reviewer_stats, ['education_level', 'country_code', 'avg_score_given']);
-                    
-                    // NEW: Render Largest Casts
-                    renderRows('tbl_film_cast', data.film_cast_stats, ['title', 'director_name', 'country_code', 'cast_size', 'imdb_rating']);
-                    
+                    renderRows('tbl_film_cast', data.film_cast_stats, ['title', 'director_name', 'cast_size', 'imdb_rating']);
                     renderRows('tbl_favs', data.top_favorites, ['title', 'director_name', 'fav_count']);
                 });
         }
