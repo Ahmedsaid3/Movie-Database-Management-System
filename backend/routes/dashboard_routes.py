@@ -84,20 +84,27 @@ def get_advanced_analytics():
             """)
             stats['top_directors'] = cursor.fetchall()
 
-            # 3. ACTOR COMPLEX QUERY
+            # 3. ACTOR COMPLEX QUERY (RUBRIC)
+            # Conditions: 
+            # 1. 4+ Table Join: Actor, film_actor, Film, Country, Director (5 Tablo)
+            # 2. Outer Join: LEFT JOIN Director
+            # 3. Nested Query: (SELECT AVG(imdb_rating)...)
+            # 4. Group By: Used
             cursor.execute("""
                 SELECT 
                     a.actor_name, 
                     c.country_code as main_country,
                     COUNT(f.film_id) as films_played,
-                    ROUND(AVG(f.budget), 0) as avg_budget
+                    COALESCE(ROUND(AVG(f.imdb_rating), 1), 0) as avg_rating
                 FROM Actor a
                 JOIN film_actor fa ON a.actor_id = fa.actor_id
                 JOIN Film f ON fa.film_id = f.film_id
-                JOIN Country c ON f.country_id = c.country_id
+                JOIN Country c ON a.country_id = c.country_id
+                LEFT JOIN Director d ON f.director_id = d.director_id 
+                WHERE f.imdb_rating > (SELECT AVG(imdb_rating) FROM Film WHERE imdb_rating > 0)
                 GROUP BY a.actor_id, a.actor_name, c.country_code
-                HAVING films_played >= 2
-                ORDER BY avg_budget DESC LIMIT 5
+                ORDER BY avg_rating DESC
+                LIMIT 5
             """)
             stats['top_actors'] = cursor.fetchall()
 

@@ -147,11 +147,11 @@
             </div>
 
             <div class="analytics-card">
-                <h3>🎭 High Budget Actors</h3>
-                <p style="font-size:0.8em; color:#888;">Metrics: Avg Budget of films</p>
+                <h3>🎭 Stars in Top Movies</h3>
+                <p style="font-size:0.8em; color:#888;">Actors in above-average rated films</p>
                 <table class="mini-table" id="tbl_actors">
-                    <thead><tr><th>Actor</th><th>Country</th><th>Avg Budget</th></tr></thead>
-                    <tbody><tr><td colspan="3">Loading...</td></tr></tbody>
+                    <thead><tr><th>Actor</th><th>Country</th><th>Films</th><th>Avg Rating</th></tr></thead>
+                    <tbody><tr><td colspan="4">Loading...</td></tr></tbody>
                 </table>
             </div>
 
@@ -159,16 +159,16 @@
                 <h3>📝 Reviewer Trends</h3>
                 <p style="font-size:0.8em; color:#888;">Education Level vs Ratings</p>
                 <table class="mini-table" id="tbl_reviewers">
-                    <thead><tr><th>Edu Level</th><th>Country</th><th>Avg Score</th></tr></thead>
-                    <tbody><tr><td colspan="3">Loading...</td></tr></tbody>
+                    <thead><tr><th>Edu Level</th><th>Country</th><th>Count</th><th>Avg Score</th></tr></thead>
+                    <tbody><tr><td colspan="4">Loading...</td></tr></tbody>
                 </table>
             </div>
 
             <div class="analytics-card">
                 <h3>🎥 Largest Movie Casts</h3>
-                <p style="font-size:0.8em; color:#888;">Films with most actors and above average budget</p>
+                <p style="font-size:0.8em; color:#888;">Films with most actors</p>
                 <table class="mini-table" id="tbl_film_cast">
-                    <thead><tr><th>Movie</th><th>Director</th><th>Country</th><th>Cast Size</th><th>Rate</th></tr></thead>
+                    <thead><tr><th>Movie</th><th>Director</th><th>Cast Size</th><th>Rate</th></tr></thead>
                     <tbody><tr><td colspan="4">Loading...</td></tr></tbody>
                 </table>
             </div>
@@ -229,7 +229,8 @@
                             let rowHtml = "<tr>";
                             cols.forEach(key => {
                                 let val = item[key];
-                                if(key === 'avg_budget' || key === 'total_profit') val = '$' + parseInt(val).toLocaleString();
+                                // Basit formatlama
+                                if(key === 'total_profit') val = '$' + parseInt(val).toLocaleString();
                                 rowHtml += `<td>${val}</td>`;
                             });
                             rowHtml += "</tr>";
@@ -239,12 +240,14 @@
 
                     renderRows('tbl_countries', data.top_countries, ['country_code', 'total_films', 'director_count', 'avg_rating']);
                     renderRows('tbl_directors', data.top_directors, ['director_name', 'total_actors_worked_with', 'total_profit']);
-                    renderRows('tbl_actors', data.top_actors, ['actor_name', 'main_country', 'avg_budget']);
-                    renderRows('tbl_reviewers', data.reviewer_stats, ['education_level', 'country_code', 'avg_score_given']);
                     
-                    // NEW: Render Largest Casts
-                    renderRows('tbl_film_cast', data.film_cast_stats, ['title', 'director_name', 'country_code', 'cast_size', 'imdb_rating']);
+                    // ACTOR GÜNCEL SÜTUNLAR (Budget değil Rating)
+                    renderRows('tbl_actors', data.top_actors, ['actor_name', 'main_country', 'films_played', 'avg_rating']);
                     
+                    // REVIEWER ORİJİNAL SÜTUNLAR
+                    renderRows('tbl_reviewers', data.reviewer_stats, ['education_level', 'country_code', 'reviews_given', 'avg_score_given']);
+                    
+                    renderRows('tbl_film_cast', data.film_cast_stats, ['title', 'director_name', 'cast_size', 'imdb_rating']);
                     renderRows('tbl_favs', data.top_favorites, ['title', 'director_name', 'fav_count']);
                 });
         }
