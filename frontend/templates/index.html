@@ -130,10 +130,19 @@
             
             <div class="analytics-card">
                 <h3>🌍 Country Performance</h3>
-                <p style="font-size:0.8em; color:#888;">Metrics: Film count & Rating</p>
+                <p style="font-size:0.85em; color:#555; line-height:1.4;">
+                    Analysis of countries producing above-average rated movies, 
+                    showing talent diversity and quality scores
+                </p>
                 <table class="mini-table" id="tbl_countries">
-                    <thead><tr><th>Country</th><th>Films</th><th>Dirs</th><th>Rating</th></tr></thead>
-                    <tbody><tr><td colspan="4">Loading...</td></tr></tbody>
+                    <thead>
+                        <tr>
+                            <th>Country</th>
+                            <th>Movies</th> <th>Directors</th> <th>Actors</th>
+                            <th>Rating</th>
+                        </tr>
+                    </thead>
+                    <tbody><tr><td colspan="5">Loading...</td></tr></tbody>
                 </table>
             </div>
 
@@ -238,7 +247,7 @@
                         });
                     };
 
-                    renderRows('tbl_countries', data.top_countries, ['country_code', 'total_films', 'director_count', 'avg_rating']);
+                    renderRows('tbl_countries', data.top_countries, ['country_code', 'total_films', 'director_count', 'actor_count', 'avg_rating']);
                     renderRows('tbl_directors', data.top_directors, ['director_name', 'total_actors_worked_with', 'total_profit']);
                     
                     // ACTOR GÜNCEL SÜTUNLAR (Budget değil Rating)

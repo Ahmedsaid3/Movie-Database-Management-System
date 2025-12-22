@@ -1,273 +1,469 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Country Management</title>
-    <style>
-        /* Base Styles */
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; background-color: #f4f6f9; color: #333; }
-        
-        /* Navbar */
-        .navbar { background-color: #34495e; overflow: hidden; border-radius: 8px; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-        .navbar a { float: left; display: block; color: #ecf0f1; text-align: center; padding: 14px 20px; text-decoration: none; font-weight: 600; font-size: 15px; transition: background-color 0.3s; }
-        .navbar a:hover { background-color: #2c3e50; color: #3498db; }
-        .navbar a.active { background-color: #2980b9; color: white; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Country Management</title>
+  <style>
+    /* Base Styles */
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; background-color: #f4f6f9; color: #333; }
 
-        /* Table & Layout */
-        h1 { color: #2c3e50; display: inline-block; }
-        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        
-        .country-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-        .country-table th, .country-table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #eee; }
-        .country-table th { background-color: #2c3e50; color: #fff; text-transform: uppercase; font-size: 0.85em; }
-        .country-table tr:hover { background-color: #f9f9f9; }
+    /* Navbar */
+    .navbar { background-color: #34495e; overflow: hidden; border-radius: 8px; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+    .navbar a { float: left; display: block; color: #ecf0f1; text-align: center; padding: 14px 20px; text-decoration: none; font-weight: 600; font-size: 15px; transition: background-color 0.3s; }
+    .navbar a:hover { background-color: #2c3e50; color: #3498db; }
+    .navbar a.active { background-color: #2980b9; color: white; }
 
-        /* Badges */
-        .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.85em; color: white; font-weight: bold; }
-        .badge-developed { background-color: #27ae60; }
-        .badge-developing { background-color: #f39c12; }
-        .badge-underdeveloped { background-color: #c0392b; }
+    /* Header */
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    h1 { color: #2c3e50; margin: 0; }
 
-        /* Buttons */
-        button { padding: 6px 12px; border: none; border-radius: 4px; cursor: pointer; font-size: 0.9em; margin-right: 5px; }
-        .btn-success { background-color: #27ae60; color: white; }
-        .btn-edit { background-color: #f1c40f; color: #333; }
-        .btn-delete { background-color: #e74c3c; color: white; }
-        .btn-info { background-color: #3498db; color: white; }
-        
-        /* HIDDEN ELEMENTS (For Auth Control) */
-        .admin-only { display: none; } /* Hidden by default */
+    /* Filter Panel (friends-style) */
+    .filter-panel {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      margin-bottom: 20px;
+      display: flex;
+      gap: 20px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+    }
+    .filter-group { display: flex; flex-direction: column; gap: 5px; }
+    .filter-group label { font-size: 0.85em; font-weight: bold; color: #555; }
+    input, select { padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
 
-        /* Modal */
-        .modal { display: none; position: fixed; z-index: 10; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5); }
-        .modal-content { background-color: #fff; margin: 10% auto; padding: 25px; border-radius: 8px; width: 40%; box-shadow: 0 5px 15px rgba(0,0,0,0.3); position: relative; }
-        .close { position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer; color: #aaa; }
-        input, select { width: 100%; padding: 8px; margin: 5px 0 15px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
-    </style>
+    /* Sort group */
+    .sort-group {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      border-left: 2px solid #eee;
+      padding-left: 20px;
+      height: 35px;
+    }
+    .radio-label { display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 0.9em; font-weight: 500; }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+    th, td { padding: 15px; text-align: left; border-bottom: 1px solid #eee; vertical-align: middle; }
+    th { background-color: #34495e; color: white; font-weight: 600; text-transform: none; } /* IMPORTANT: not uppercase */
+    tr:hover { background-color: #f1f5f9; }
+
+    /* Badges */
+    .badge { padding: 5px 12px; border-radius: 15px; font-size: 0.85em; font-weight: bold; display: inline-block; text-align: center; }
+    .badge-developed { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .badge-developing { background-color: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+    .badge-underdeveloped { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+    /* Buttons */
+    .btn { padding: 6px 12px; cursor: pointer; border: none; border-radius: 4px; font-size: 13px; color: white; margin-right: 5px; }
+    .btn-success { background-color: #27ae60; }
+    .btn-edit { background-color: #f39c12; }
+    .btn-delete { background-color: #e74c3c; }
+    .btn-info { background-color: #17a2b8; }
+    .btn-close { background-color: #95a5a6; }
+
+    /* Pagination */
+    .pagination { margin-top: 20px; text-align: center; }
+    .page-btn { padding: 8px 20px; cursor: pointer; background-color: #3498db; color: white; border: none; border-radius: 4px; }
+    .page-btn:disabled { background-color: #ccc; cursor: not-allowed; }
+
+    /* Auth */
+    .admin-only, .logged-in-only { display: none; }
+
+    /* Modal */
+    .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); }
+    .modal-content { background-color: white; margin: 10% auto; padding: 25px; border-radius: 8px; width: 420px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); position: relative; }
+    .close { position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer; color: #aaa; }
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; margin-bottom: 5px; font-weight: bold; color: #2c3e50; }
+    .form-group input, .form-group select { width: 100%; box-sizing: border-box; }
+  </style>
 </head>
 <body>
 
-    <div class="navbar">
-        <a href="/">🏠 Dashboard</a>
-        <a href="/films">Movies</a>
-        <a href="/actors">Actors</a>
-        <a href="/directors">Directors</a>
-        <a href="/countries" class="active">Countries</a> <a href="/reviewers">Reviewers</a>
-        <a href="/favorites" class="logged-in-only" style="color: #f1c40f;">★ Favorites</a>
-        
-        <div style="float: right;">
-            <a href="/login" id="loginBtn">Login</a>
-            <a href="#" id="logoutBtn" style="display:none;" onclick="logout()">Logout</a>
-        </div>
+  <div class="navbar">
+    <a href="/">🏠 Dashboard</a>
+    <a href="/films">Movies</a>
+    <a href="/actors">Actors</a>
+    <a href="/directors">Directors</a>
+    <a href="/countries" class="active">Countries</a>
+    <a href="/reviewers">Reviewers</a>
+    <a href="/favorites" class="logged-in-only" style="color: #f1c40f;">★ Favorites</a>
+
+    <div style="float: right;">
+      <a href="/login" id="loginBtn">Login</a>
+      <a href="#" id="logoutBtn" style="display:none;" onclick="logout()">Logout</a>
+    </div>
+  </div>
+
+  <div class="top-bar">
+    <h1>🌎 Country Management</h1>
+    <button class="btn btn-success admin-only" onclick="openAddModal()">+ Add New Country</button>
+  </div>
+
+  <!-- FILTER PANEL -->
+  <div class="filter-panel" id="filterPanel">
+    <div class="filter-group">
+      <label>Search:</label>
+      <input type="text" id="filter_name" placeholder="e.g. USA, Türkiye..." oninput="debounceSearch()">
     </div>
 
-    <div class="top-bar">
-        <h1>🌎 Country Archive</h1>
-        <button class="btn-success admin-only" onclick="openAddModal()">+ Add New Country</button>
+    <div class="filter-group">
+      <label>Continent:</label>
+      <select id="filter_continent" onchange="reloadTable()">
+        <option value="">All</option>
+        <option value="Asia">Asia</option>
+        <option value="Europe">Europe</option>
+        <option value="Africa">Africa</option>
+        <option value="North America">North America</option>
+        <option value="South America">South America</option>
+        <option value="Oceania">Oceania</option>
+      </select>
     </div>
 
-    <table class="country-table" id="country_table">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Country Code (Name)</th>
-                <th>Population</th>
-                <th>Continent</th>
-                <th>Development</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody></tbody>
-    </table>
-
-    <div id="formModal" class="modal">
-        <div class="modal-content">
-            <span class="close" onclick="closeFormModal()">&times;</span>
-            <h3 id="modalTitle">Add Country</h3>
-            <input type="hidden" id="c_id">
-            
-            <label>Country Code (Name):</label>
-            <input type="text" id="c_code" placeholder="e.g. Turkey">
-            
-            <label>Population:</label>
-            <input type="number" id="c_pop" placeholder="e.g. 85000000">
-            
-            <label>Continent:</label>
-            <select id="c_cont">
-                <option value="Asia">Asia</option>
-                <option value="Europe">Europe</option>
-                <option value="Africa">Africa</option>
-                <option value="North America">North America</option>
-                <option value="South America">South America</option>
-                <option value="Oceania">Oceania</option>
-            </select>
-            
-            <label>Development Level:</label>
-            <select id="c_dev">
-                <option value="Developed">Developed</option>
-                <option value="Developing">Developing</option>
-                <option value="Underdeveloped">Underdeveloped</option>
-            </select>
-
-            <label>Map Link:</label>
-            <input type="text" id="c_link" placeholder="Google Maps URL">
-            
-            <button class="btn-success" onclick="saveCountry()">Save</button>
-        </div>
+    <div class="filter-group">
+      <label>Development:</label>
+      <select id="filter_development" onchange="reloadTable()">
+        <option value="">All</option>
+        <option value="Developed">Developed</option>
+        <option value="Developing">Developing</option>
+        <option value="Underdeveloped">Underdeveloped</option>
+      </select>
     </div>
 
-    <div id="detailsModal" class="modal">
-        <div class="modal-content">
-            <span class="close" onclick="document.getElementById('detailsModal').style.display='none'">&times;</span>
-            <h3>Country Details</h3>
-            <div id="detailsContent"></div>
-        </div>
+    <div class="sort-group">
+      <label style="font-weight:bold; margin-right:5px;">Sort:</label>
+      <label class="radio-label">
+        <input type="radio" name="sort" value="country_id" checked onchange="reloadTable()"> ID
+      </label>
+      <label class="radio-label">
+        <input type="radio" name="sort" value="country_code" onchange="reloadTable()"> Country
+      </label>
+      <label class="radio-label">
+        <input type="radio" name="sort" value="population" onchange="reloadTable()"> Population
+      </label>
     </div>
 
-    <script>
-        let isEditing = false;
+    <div class="filter-group">
+      <label>Order:</label>
+      <select id="order_by" onchange="reloadTable()">
+        <option value="ASC">Low to High</option>
+        <option value="DESC">High to Low</option>
+      </select>
+    </div>
 
-        // --- AUTH CONTROL ---
-        function checkAuth() {
-            fetch('/api/check-auth')
-                .then(res => res.json())
-                .then(data => {
-                    const adminElements = document.querySelectorAll('.admin-only');
-                    if (data.is_logged_in) {
-                        adminElements.forEach(el => el.style.display = 'inline-block');
-                        document.getElementById('loginBtn').style.display = 'none';
-                        document.getElementById('logoutBtn').style.display = 'inline-block';
-                    } else {
-                        adminElements.forEach(el => el.style.display = 'none');
-                        document.getElementById('loginBtn').style.display = 'inline-block';
-                        document.getElementById('logoutBtn').style.display = 'none';
-                    }
-                });
+    <div class="filter-group" style="margin-left:auto;">
+      <label>Rows:</label>
+      <select id="size_select" onchange="reloadTable()">
+        <option value="10">10</option>
+        <option value="25">25</option>
+        <option value="50">50</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <table id="countryTable">
+    <thead>
+      <tr>
+        <th width="70">ID</th>
+        <th>Country</th>
+        <th width="160">Population</th>
+        <th width="160">Continent</th>
+        <th width="170">Development</th>
+        <th width="220" style="text-align:center;">Actions</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <!-- PAGINATION -->
+  <div class="pagination">
+    <button id="prevBtn" class="page-btn" onclick="changePage(-1)" disabled>Previous</button>
+    <span id="pageIndicator" style="margin: 0 15px; font-weight: bold;">Page 1</span>
+    <button id="nextBtn" class="page-btn" onclick="changePage(1)">Next</button>
+  </div>
+
+  <!-- FORM MODAL -->
+  <div id="formModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('formModal')">&times;</span>
+      <h2 id="modalTitle" style="margin-top:0; color:#2c3e50;">Add Country</h2>
+      <hr style="border:0; border-top:1px solid #eee; margin-bottom:20px;">
+
+      <input type="hidden" id="c_id">
+
+      <div class="form-group">
+        <label>Country:</label>
+        <input type="text" id="c_code" placeholder="e.g. USA">
+      </div>
+
+      <div class="form-group">
+        <label>Population:</label>
+        <input type="number" id="c_pop" placeholder="e.g. 85000000">
+      </div>
+
+      <div class="form-group">
+        <label>Continent:</label>
+        <select id="c_cont">
+          <option value="Asia">Asia</option>
+          <option value="Europe">Europe</option>
+          <option value="Africa">Africa</option>
+          <option value="North America">North America</option>
+          <option value="South America">South America</option>
+          <option value="Oceania">Oceania</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Development:</label>
+        <select id="c_dev">
+          <option value="Developed">Developed</option>
+          <option value="Developing">Developing</option>
+          <option value="Underdeveloped">Underdeveloped</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Map link:</label>
+        <input type="text" id="c_link" placeholder="Google Maps URL">
+      </div>
+
+      <div style="text-align:right; margin-top: 20px;">
+        <button type="button" class="btn btn-close" onclick="closeModal('formModal')">Cancel</button>
+        <button type="button" class="btn btn-success" onclick="saveCountry()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DETAILS MODAL -->
+  <div id="detailsModal" class="modal">
+    <div class="modal-content" style="width: 520px;">
+      <span class="close" onclick="closeModal('detailsModal')">&times;</span>
+      <h3 style="border-bottom: 2px solid #17a2b8; padding-bottom: 10px;">Country Details</h3>
+      <div id="detailsContent"></div>
+    </div>
+  </div>
+
+  <script>
+    let currentPage = 1;
+    let isEditing = false;
+    let debounceTimer = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      reloadTable();
+      checkAuth();
+    });
+
+    // --- AUTH CONTROL ---
+    function checkAuth() {
+      fetch('/api/check-auth').then(r => r.json()).then(d => {
+        const adminEls = document.querySelectorAll('.admin-only');
+        const userEls = document.querySelectorAll('.logged-in-only');
+
+        if (d.is_logged_in) {
+          adminEls.forEach(el => el.style.display = 'inline-block');
+          userEls.forEach(el => el.style.display = 'inline-block');
+          document.getElementById('loginBtn').style.display = 'none';
+          document.getElementById('logoutBtn').style.display = 'inline-block';
+        } else {
+          adminEls.forEach(el => el.style.display = 'none');
+          userEls.forEach(el => el.style.display = 'none');
+          document.getElementById('loginBtn').style.display = 'inline-block';
+          document.getElementById('logoutBtn').style.display = 'none';
         }
+      });
+    }
+    function logout() { fetch('/api/logout', { method:'POST' }).then(() => window.location.reload()); }
 
-        function logout() {
-            fetch('/api/logout', { method: 'POST' }).then(() => window.location.reload());
+    // --- FILTER / PAGINATION HELPERS ---
+    function reloadTable() { currentPage = 1; fetchCountries(); }
+    function changePage(step) {
+      currentPage += step;
+      fetchCountries();
+      setTimeout(() => {
+        document.getElementById('filterPanel').scrollIntoView({ behavior:'smooth', block:'start' });
+      }, 80);
+    }
+    function debounceSearch() {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(reloadTable, 300);
+    }
+
+    // --- DATA FETCHING ---
+    function fetchCountries() {
+      const name = document.getElementById('filter_name').value || '';
+      const continent = document.getElementById('filter_continent').value || '';
+      const development = document.getElementById('filter_development').value || '';
+      const size = document.getElementById('size_select').value;
+      const order = document.getElementById('order_by').value;
+
+      const sortRadio = document.querySelector('input[name="sort"]:checked');
+      const sort = sortRadio ? sortRadio.value : 'country_id';
+
+      // NOTE: Backend'in /api/countries için page/size/sort/order + filtreleri desteklediğini varsayıyoruz (diğer list sayfaları gibi).
+      let url = `/api/countries?page=${currentPage}&size=${size}&sort=${encodeURIComponent(sort)}&order=${encodeURIComponent(order)}&name=${encodeURIComponent(name)}`;
+      if (continent) url += `&continent=${encodeURIComponent(continent)}`;
+      if (development) url += `&development_level=${encodeURIComponent(development)}`;
+
+      fetch(url)
+        .then(res => res.json())
+        .then(data => {
+          if (data.error) { alert(data.error); return; }
+          renderTable(data.data);
+
+          const total = data.total ?? (data.data ? data.data.length : 0);
+          const totalPages = Math.ceil(total / size) || 1;
+
+          document.getElementById('pageIndicator').textContent = `Page ${currentPage} / ${totalPages}`;
+          document.getElementById('prevBtn').disabled = (currentPage <= 1);
+          document.getElementById('nextBtn').disabled = (currentPage >= totalPages);
+
+          checkAuth();
+        })
+        .catch(err => console.error("API Error:", err));
+    }
+
+    function renderTable(countries) {
+      const tbody = document.querySelector('#countryTable tbody');
+      tbody.innerHTML = '';
+
+      if (!countries || countries.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:20px;">No records found.</td></tr>';
+        return;
+      }
+
+      countries.forEach(c => {
+        const tr = document.createElement('tr');
+
+        const dev = c.development_level || '-';
+        let badgeClass = 'badge-developing';
+        if (dev === 'Developed') badgeClass = 'badge-developed';
+        else if (dev === 'Underdeveloped') badgeClass = 'badge-underdeveloped';
+
+        const pop = (c.population !== null && c.population !== undefined && c.population !== '')
+          ? Number(c.population).toLocaleString()
+          : '-';
+
+        tr.innerHTML = `
+          <td>${c.country_id}</td>
+          <td><b>${c.country_code || '-'}</b></td>
+          <td>${pop}</td>
+          <td>${c.continent || '-'}</td>
+          <td><span class="badge ${badgeClass}">${dev}</span></td>
+          <td style="text-align:center;">
+            <button class="btn btn-info" onclick="openDetails(${c.country_id})">Details</button>
+            <button class="btn btn-edit admin-only" onclick="openEdit(${c.country_id})">Edit</button>
+            <button class="btn btn-delete admin-only" onclick="deleteCountry(${c.country_id})">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // --- CRUD ---
+    function openAddModal() {
+      isEditing = false;
+      document.getElementById('modalTitle').innerText = "Add Country";
+      document.getElementById('c_id').value = '';
+      document.getElementById('c_code').value = '';
+      document.getElementById('c_pop').value = '';
+      document.getElementById('c_cont').value = 'Asia';
+      document.getElementById('c_dev').value = 'Developing';
+      document.getElementById('c_link').value = '';
+      document.getElementById('formModal').style.display = 'block';
+    }
+
+    function openEdit(id) {
+      fetch(`/api/countries/${id}`).then(r => r.json()).then(c => {
+        if (c.error) { alert(c.error); return; }
+        isEditing = true;
+        document.getElementById('modalTitle').innerText = "Edit Country";
+        document.getElementById('c_id').value = c.country_id;
+        document.getElementById('c_code').value = c.country_code || '';
+        document.getElementById('c_pop').value = (c.population ?? '');
+        document.getElementById('c_cont').value = c.continent || 'Asia';
+        document.getElementById('c_dev').value = c.development_level || 'Developing';
+        document.getElementById('c_link').value = (c.location_link && c.location_link !== 'null') ? c.location_link : '';
+        document.getElementById('formModal').style.display = 'block';
+      });
+    }
+
+    function saveCountry() {
+      const id = document.getElementById('c_id').value;
+      const body = {
+        country_code: document.getElementById('c_code').value,
+        population: document.getElementById('c_pop').value,
+        continent: document.getElementById('c_cont').value,
+        development_level: document.getElementById('c_dev').value,
+        location_link: document.getElementById('c_link').value
+      };
+
+      const url = isEditing ? `/api/countries/${id}` : '/api/countries';
+      const method = isEditing ? 'PUT' : 'POST';
+
+      fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      })
+      .then(r => r.json())
+      .then(res => {
+        if (res.error) alert(res.error);
+        else {
+          closeModal('formModal');
+          fetchCountries();
         }
+      });
+    }
 
-        // --- CRUD OPERATIONS ---
-        function fetchCountries() {
-            fetch('/api/countries')
-                .then(res => res.json())
-                .then(data => renderTable(data.data))
-                .catch(err => console.error(err));
+    function deleteCountry(id) {
+      if (!confirm("Are you sure? This action cannot be undone.")) return;
+      fetch(`/api/countries/${id}`, { method:'DELETE' })
+        .then(r => r.json())
+        .then(res => {
+          if (res.error) alert(res.error);
+          else fetchCountries();
+        });
+    }
+
+    // --- DETAILS ---
+    function openDetails(id) {
+      fetch(`/api/countries/${id}`).then(r => r.json()).then(data => {
+        if (data.error) { alert(data.error); return; }
+
+        let filmsHtml = '<ul style="padding-left:20px; max-height:180px; overflow:auto; color:#555;">';
+        if (data.films && data.films.length) {
+          data.films.forEach(f => filmsHtml += `<li><strong>${f.title}</strong> (${f.year})</li>`);
+        } else {
+          filmsHtml += '<li>No movies found.</li>';
         }
+        filmsHtml += '</ul>';
 
-        function renderTable(countries) {
-            const tbody = document.querySelector("#country_table tbody");
-            tbody.innerHTML = "";
-            if (!countries.length) { tbody.innerHTML = "<tr><td colspan='6'>No data.</td></tr>"; return; }
+        const pop = (data.population !== null && data.population !== undefined && data.population !== '')
+          ? Number(data.population).toLocaleString()
+          : '-';
 
-            countries.forEach(c => {
-                const tr = document.createElement("tr");
-                const badgeClass = c.development_level === 'Developed' ? 'badge-developed' : 
-                                   (c.development_level === 'Developing' ? 'badge-developing' : 'badge-underdeveloped');
-                
-                tr.innerHTML = `
-                    <td>${c.country_id}</td>
-                    <td><b>${c.country_code}</b></td>
-                    <td>${c.population ? c.population.toLocaleString() : '-'}</td>
-                    <td>${c.continent}</td>
-                    <td><span class="badge ${badgeClass}">${c.development_level}</span></td>
-                    <td>
-                        <button class="btn-info" onclick="openDetails(${c.country_id})">Details</button>
-                        <button class="btn-edit admin-only" onclick="openEdit(${c.country_id}, '${c.country_code}', ${c.population}, '${c.continent}', '${c.development_level}', '${c.location_link}')">Edit</button>
-                        <button class="btn-delete admin-only" onclick="deleteCountry(${c.country_id})">Delete</button>
-                    </td>
-                `;
-                tbody.appendChild(tr);
-            });
-            // Re-check auth to show/hide new buttons
-            checkAuth(); 
-        }
+        document.getElementById('detailsContent').innerHTML = `
+          <p><strong>Country:</strong> ${data.country_code || '-'}</p>
+          <p><strong>Population:</strong> ${pop}</p>
+          <p><strong>Continent:</strong> ${data.continent || '-'}</p>
+          <p><strong>Development:</strong> ${data.development_level || '-'}</p>
+          <p><strong>Map:</strong> ${data.location_link ? `<a href="${data.location_link}" target="_blank">View Map</a>` : '-'}</p>
+          <hr>
+          <h4>Associated Movies</h4>
+          ${filmsHtml}
+        `;
+        document.getElementById('detailsModal').style.display = 'block';
+      });
+    }
 
-        function saveCountry() {
-            const id = document.getElementById('c_id').value;
-            const body = {
-                country_code: document.getElementById('c_code').value,
-                population: document.getElementById('c_pop').value,
-                continent: document.getElementById('c_cont').value,
-                development_level: document.getElementById('c_dev').value,
-                location_link: document.getElementById('c_link').value
-            };
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+    window.onclick = function(e) { if (e.target.className === 'modal') e.target.style.display = 'none'; }
+  </script>
 
-            const url = isEditing ? `/api/countries/${id}` : '/api/countries';
-            const method = isEditing ? 'PUT' : 'POST';
-
-            fetch(url, {
-                method: method,
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(body)
-            }).then(res => res.json()).then(data => {
-                if(data.error) alert(data.error);
-                else {
-                    closeFormModal();
-                    fetchCountries();
-                }
-            });
-        }
-
-        function deleteCountry(id) {
-            if(!confirm("Are you sure? This action cannot be undone.")) return;
-            fetch(`/api/countries/${id}`, { method: 'DELETE' })
-            .then(res => res.json())
-            .then(data => {
-                if(data.error) alert(data.error);
-                else fetchCountries();
-            });
-        }
-
-        function openDetails(id) {
-            fetch(`/api/countries/${id}`).then(res=>res.json()).then(data => {
-                let filmsHtml = '<ul>';
-                if(data.films && data.films.length) data.films.forEach(f => filmsHtml += `<li>${f.title} (${f.year})</li>`);
-                else filmsHtml += '<li>No movies found.</li>';
-                filmsHtml += '</ul>';
-
-                document.getElementById('detailsContent').innerHTML = `
-                    <p><b>Name:</b> ${data.country_code}</p>
-                    <p><b>Continent:</b> ${data.continent}</p>
-                    <p><b>Map:</b> <a href="${data.location_link}" target="_blank">View Map</a></p>
-                    <hr>
-                    <h4>Associated Movies:</h4>
-                    ${filmsHtml}
-                `;
-                document.getElementById('detailsModal').style.display = 'block';
-            });
-        }
-
-        // --- MODAL HELPERS ---
-        function openAddModal() {
-            isEditing = false;
-            document.getElementById('modalTitle').innerText = "Add New Country";
-            document.getElementById('c_code').value = '';
-            document.getElementById('formModal').style.display = 'block';
-        }
-
-        function openEdit(id, code, pop, cont, dev, link) {
-            isEditing = true;
-            document.getElementById('modalTitle').innerText = "Edit Country";
-            document.getElementById('c_id').value = id;
-            document.getElementById('c_code').value = code;
-            document.getElementById('c_pop').value = pop;
-            document.getElementById('c_cont').value = cont;
-            document.getElementById('c_dev').value = dev;
-            document.getElementById('c_link').value = link === 'null' ? '' : link;
-            document.getElementById('formModal').style.display = 'block';
-        }
-        
-        function closeFormModal() { document.getElementById('formModal').style.display = 'none'; }
-        window.onclick = function(e) { if(e.target.className === 'modal') e.target.style.display='none'; }
-        
-        // Initial Load
-        window.onload = function() {
-            fetchCountries();
-        };
-    </script>
 </body>
 </html>

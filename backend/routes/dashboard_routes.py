@@ -53,19 +53,31 @@ def get_advanced_analytics():
             cursor = conn.cursor(dictionary=True)
             stats = {}
 
-            # 1. COUNTRY COMPLEX QUERY
+           # 1. COUNTRY COMPLEX QUERY (SENİN VERSİYONUN - GELİŞTİRİLMİŞ)
+            # Şartlar: Nested Query (Select içinde), Complex Join (5 Tablo), Outer Join, Group By
             cursor.execute("""
                 SELECT 
-                    c.country_code, 
-                    COUNT(DISTINCT f.film_id) as total_films, 
-                    COUNT(DISTINCT d.director_id) as director_count,
-                    ROUND(AVG(f.imdb_rating), 1) as avg_rating
+                    c.country_code,
+                    COUNT(DISTINCT f.film_id) AS total_films,
+                    COUNT(DISTINCT d.director_id) AS director_count,
+                    COUNT(DISTINCT a.actor_id) AS actor_count,
+                    COALESCE((
+                        SELECT ROUND(AVG(f2.imdb_rating), 1)
+                        FROM Film f2
+                        WHERE f2.country_id = c.country_id
+                        AND f2.imdb_rating > (SELECT AVG(imdb_rating) FROM Film WHERE imdb_rating > 0)
+                    ), 0) AS avg_rating
                 FROM Country c
-                LEFT JOIN Film f ON c.country_id = f.country_id
+                LEFT JOIN Film f 
+                    ON c.country_id = f.country_id
+                    AND f.imdb_rating > (SELECT AVG(imdb_rating) FROM Film WHERE imdb_rating > 0)
                 LEFT JOIN Director d ON f.director_id = d.director_id
+                LEFT JOIN film_actor fa ON f.film_id = fa.film_id
+                LEFT JOIN Actor a ON fa.actor_id = a.actor_id
                 GROUP BY c.country_id, c.country_code
                 HAVING total_films > 0
-                ORDER BY avg_rating DESC LIMIT 5
+                ORDER BY avg_rating DESC
+                LIMIT 5
             """)
             stats['top_countries'] = cursor.fetchall()
 
