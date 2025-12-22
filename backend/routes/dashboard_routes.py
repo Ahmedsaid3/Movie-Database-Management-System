@@ -81,18 +81,31 @@ def get_advanced_analytics():
             """)
             stats['top_countries'] = cursor.fetchall()
 
-            # 2. DIRECTOR COMPLEX QUERY
+             # 2. DIRECTOR COMPLEX QUERY (Nested Query, 4+ Tables, Group By, Outer Join)
+             # -- 1. Tablo & Outer Join (Ülke bilgisi olmayan yönetmenleri de getirir)
+             # -- 2. Tablo & Inner Join (Filmleri alır)
+             # -- 3. ve 4. Tablo & Outer Join (Oyuncusu atanmamış filmleri de sayar)
+             # -- 5. Nested Query: Yönetmen bazlı kârı çoklu joinlerden etkilenmeden hesaplar
             cursor.execute("""
-                SELECT 
-                    d.director_name, 
+                SELECT
+                    d.director_name,
                     COUNT(DISTINCT f.film_id) as movie_count,
                     COUNT(DISTINCT fa.actor_id) as total_actors_worked_with,
-                    SUM(f.profit) as total_profit
+                    sub.total_profit
                 FROM Director d
-                JOIN Film f ON d.director_id = f.director_id
-                JOIN film_actor fa ON f.film_id = fa.film_id
-                GROUP BY d.director_id, d.director_name
-                ORDER BY total_actors_worked_with DESC LIMIT 5
+                LEFT JOIN Country c ON d.country_id = c.country_id
+                INNER JOIN Film f ON d.director_id = f.director_id
+                LEFT JOIN film_actor fa ON f.film_id = fa.film_id
+                LEFT JOIN Actor a ON fa.actor_id = a.actor_id
+                INNER JOIN (
+                    SELECT director_id, SUM(profit) as total_profit
+                    FROM Film
+                    GROUP BY director_id
+                ) as sub ON d.director_id = sub.director_id
+                -- Group By Kullanımı
+                GROUP BY d.director_id, d.director_name, sub.total_profit
+                ORDER BY total_actors_worked_with DESC
+                LIMIT 5
             """)
             stats['top_directors'] = cursor.fetchall()
 
