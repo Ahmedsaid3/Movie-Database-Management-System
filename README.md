@@ -91,8 +91,6 @@ pip install -r requirements.txt
     ```
     *(Note: Ensure that the raw dataset file, e.g., `movies.csv`, is present in the root directory before running this script.)*
 
-```
-
 
 
 ### 5. Environment Configuration
