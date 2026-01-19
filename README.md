@@ -39,9 +39,6 @@ It includes distinct interfaces for **Users** (to browse and favorite movies) an
 
 The database is designed with **Strong Entities** (Film, Director, Country) and **Associative Entities** (Film_Actor, Film_Reviewer) to handle Many-to-Many relationships efficiently.
 
-*(You can upload your ER Diagram image to the repository and link it here:)*
-`![ER Diagram](path/to/your/er-diagram.png)`
-
 ---
 
 ## ⚙️ Installation & Setup
@@ -78,12 +75,21 @@ pip install -r requirements.txt
 ```
 
 ### 4. Database Setup
-
-1. Make sure you have **MySQL** installed and running.
-2. Create a new database named `movie_db` (or your preferred name).
-3. Import the schema and seed data:
-```bash
-mysql -u root -p movie_db < schema.sql
+1.  Make sure you have **MySQL** installed and running.
+2.  Create a new database named `movie_db`:
+    ```sql
+    CREATE DATABASE movie_db;
+    ```
+3.  Import the schema to create empty tables:
+    ```bash
+    mysql -u root -p movie_db < schema.sql
+    ```
+4.  **Populate the Database:**
+    Run the data seeding script to parse the raw CSV dataset and fill the tables with normalized data (Films, Actors, Directors, etc.).
+    ```bash
+    python populate_db.py
+    ```
+    *(Note: Ensure that the raw dataset file, e.g., `movies.csv`, is present in the root directory before running this script.)*
 
 ```
 
